@@ -65,7 +65,8 @@ def test_preview_and_save_combined(zeiss_tiff, fei_tiff, tmp_path):
     b = services.export_scalebar(services.load_sem(fei_tiff), tmp_path, length=2)
     w, _ = _png_size(services.preview_combined([a, b], max_px=500, ncols=2,
                                                save_path="ignored.tif", dpi=600))
-    assert w == 500
+    # matplotlib 版本不同，bbox 取整可能差 1 像素
+    assert w == pytest.approx(500, abs=2)
     out = services.save_combined([a, b], tmp_path / "fig.png", ncols=1, dpi=100)
     assert out.exists()
     assert not (tmp_path / "ignored.tif").exists()
