@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Build / packaging
+build/
+dist/
+*.spec
+
+# marimo
+__marimo__/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# 实验数据和输出（不进仓库）
+*.tif
+*.tiff
+!tests/data/*.tif
+scalebar/

@@ -1,0 +1,47 @@
+name: Build Windows exe
+
+# 手动运行：Actions → Build Windows exe → Run workflow
+# 推送 v* 标签（如 v0.1.0）时也会运行，并把 exe 附到对应的 Release 上
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  sem-figure:
+    name: SEM 标尺与组图 (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: uv sync --extra gui --group build
+      - name: Read version
+        id: version
+        shell: bash
+        run: echo "value=$(uv run python -c 'import pyscience; print(pyscience.__version__)')" >> "$GITHUB_OUTPUT"
+      - name: Build exe
+        run: >
+          uv run flet pack packaging/pyscience_sem.py
+          --name PyScience-SEM
+          --product-name "PyScience SEM"
+          --file-description "SEM scale bar and figure panel tool"
+          --product-version ${{ steps.version.outputs.value }}
+          --file-version ${{ steps.version.outputs.value }}.0
+          --copyright "GPL-3.0-or-later"
+          --yes
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PyScience-SEM-windows
+          path: dist/PyScience-SEM.exe
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/PyScience-SEM.exe

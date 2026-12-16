@@ -1,0 +1,115 @@
+# PyScience
+
+**用 Python 做科研数据处理的小工具合集** —— 也是 PyScience 开源 / 视频系列的配套代码仓库。
+
+*PyScience is a growing collection of small, practical Python tools for scientific data
+processing, built alongside a video series on Python for research. Each tool area lives in
+its own subpackage, so new tools can be added without touching the existing ones.*
+
+---
+
+## 现有工具
+
+| 子包 | 工具 | 说明 |
+| --- | --- | --- |
+| `pyscience.sem` | `SEMImage` | 读取 Zeiss / FEI(Thermo) SEM 的 TIFF，自动读像素尺寸、裁掉底部信息栏、加标尺，1:1 导出 |
+| `pyscience.sem` | `combine_images` | 把多张图拼成带 (a)(b)(c) 编号的组图，每行等高、不变形 |
+| `pyscience.apps.sem_figure` | **SEM 标尺与组图**（图形界面） | 上面两个工具的 Flet 桌面程序，可打包成 Windows exe |
+
+以后的工具（拉曼、XRD、XPS 数据处理、数学 / 物理原理演示……）会按同样的结构陆续加入，
+见 [docs/adding_a_tool.md](docs/adding_a_tool.md)。
+
+## 安装
+
+推荐用 [uv](https://docs.astral.sh/uv/)：
+
+```bash
+git clone https://github.com/AkiyamaSuguru/PyScience.git
+cd PyScience
+uv sync                 # 只装工具库（和开发用的 pytest、ruff）
+uv sync --extra gui     # 再加上图形界面（Flet）
+```
+
+也可以用 pip：`pip install -e .` 或 `pip install -e ".[gui]"`。
+
+## 快速上手
+
+### 给 SEM 图加标尺
+
+```python
+from pyscience.sem import SEMImage
+
+sem = SEMImage.from_tiff("demo_200x.tif")   # 读取 + 自动裁掉信息栏
+print(sem)                                  # SEMImage(demo_200x.tif, 1024×690 px, 520.9 nm/px)
+fig = sem.plot(length=50)                   # 画图（marimo 里放在 cell 最后一行即可显示）
+sem.save("out.png", length=50)              # 1:1 导出：输出像素数 = 原图像素数
+```
+
+没有元数据的图，可以自己给出像素尺寸：
+
+```python
+import tifffile
+sem = SEMImage.from_array(tifffile.imread("no_meta.tif"), pixel_size=52.1, unit="nm")
+sem = sem.crop_databar()
+```
+
+### 拼组图
+
+```python
+from pyscience.sem import combine_images
+
+combine_images(["a.png", "b.png", "c.png", "d.png"], ncols=2,
+               width_mm=180, save_path="figure1.tif")
+```
+
+更多参数见 [docs/sem.md](docs/sem.md)，也可以直接打开 marimo 示例：
+
+```bash
+uv run --with marimo marimo edit examples/sem_quickstart.py
+```
+
+## 图形界面：SEM 标尺与组图
+
+```bash
+uv run --extra gui pyscience-sem
+# 或者
+uv run --extra gui python -m pyscience.apps.sem_figure
+```
+
+- **SEM 标尺**页：批量添加 SEM 图 → 调整标尺长度、单位、字号、颜色、位置 → 预览 → 导出当前或全部导出（1:1 像素）；
+  导出的图可以自动加入组图列表。
+- **组图**页：调整顺序、每行张数、总宽度、间距、编号 → 预览 → 保存为 TIFF / PNG / PDF。
+
+Windows 用户可以直接下载打包好的 `PyScience-SEM.exe`（见仓库的 Releases 或 Actions 页面），
+自己打包的步骤见 [docs/build_windows_exe.md](docs/build_windows_exe.md)。
+
+## 仓库结构
+
+```text
+PyScience/
+├── src/pyscience/
+│   ├── sem/                 # SEM 图像工具（库）
+│   │   ├── scalebar.py      # SEMImage：读取、裁剪、标尺、导出
+│   │   └── combine.py       # combine_images：组图
+│   └── apps/                # 图形界面程序（可选依赖 flet）
+│       └── sem_figure/      # SEM 标尺与组图
+│           ├── services.py  # 计算层：读图、预览、导出（不依赖 Flet，可单独测试）
+│           └── app.py       # Flet 界面
+├── tests/                   # pytest 测试（用合成的 SEM TIFF，不需要真实数据）
+├── examples/                # marimo 示例笔记本
+├── docs/                    # 使用说明、打包说明、新增工具的约定
+├── packaging/               # 打包 exe 的入口脚本
+└── .github/workflows/       # 自动测试 + Windows exe 打包
+```
+
+## 开发
+
+```bash
+uv sync --extra gui
+uv run pytest
+uv run ruff check .
+```
+
+## 许可证
+
+本项目以 [GNU GPL v3.0 或更新版本](LICENSE) 发布。

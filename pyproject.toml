@@ -1,0 +1,61 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pyscience"
+version = "0.1.0"
+description = "Small Python tools for scientific data processing (SEM scale bars, figure panels, ...)"
+readme = "README.md"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+authors = [{ name = "AkiyamaSuguru" }]
+requires-python = ">=3.10"
+keywords = ["science", "SEM", "scale bar", "figure", "materials", "data processing"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Physics",
+    "Topic :: Scientific/Engineering :: Image Processing",
+]
+dependencies = [
+    "numpy>=1.24",
+    "matplotlib>=3.7",
+    "matplotlib-scalebar>=0.8",
+    "tifffile>=2023.7.10",
+    "pillow>=10.0",
+]
+
+[project.optional-dependencies]
+gui = ["flet[desktop]>=1.1,<2"]
+
+[project.urls]
+Homepage = "https://github.com/AkiyamaSuguru/PyScience"
+Issues = "https://github.com/AkiyamaSuguru/PyScience/issues"
+
+[project.gui-scripts]
+pyscience-sem = "pyscience.apps.sem_figure.app:run"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.6"]
+build = ["flet-cli>=1.1,<2", "pyinstaller>=6.10"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pyscience"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+ignore = ["E741", "B905"]
+
+[tool.ruff.lint.per-file-ignores]
+"examples/*" = ["B018"]  # marimo cells end with a bare expression to display it
