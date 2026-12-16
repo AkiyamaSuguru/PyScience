@@ -9,6 +9,6 @@ PyScience —— 用 Python 做科研数据处理的小工具合集。
 带界面的小程序放在 pyscience.apps 下（需要安装 gui 可选依赖）。
 """
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = ["__version__"]

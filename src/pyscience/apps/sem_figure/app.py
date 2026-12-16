@@ -21,7 +21,7 @@ from typing import Any
 
 import flet as ft
 
-from pyscience import __version__
+from pyscience import __version__, fonts
 from pyscience.apps.sem_figure import services
 
 __all__ = ["SemFigureApp", "main", "run"]
@@ -35,6 +35,46 @@ LOCATION_OPTIONS = [
 ]
 COLOR_OPTIONS = [("white", "白色"), ("black", "黑色"), ("yellow", "黄色")]
 FORMAT_OPTIONS = [("png", "PNG"), ("tif", "TIFF"), ("jpg", "JPEG")]
+#: 排在字体列表最前面的常用字体（没安装的也保留 Times New Roman，会自动回退）。
+COMMON_FONTS = ["Times New Roman", "Arial", "Helvetica", "Calibri",
+                "Liberation Serif", "Liberation Sans", "DejaVu Serif", "DejaVu Sans"]
+
+
+def font_choices() -> list[str]:
+    """
+    生成字体下拉框的选项：常用字体在前，其余已安装字体按字母排序。
+
+    Returns
+    -------
+    list of str
+        字体族名称列表；Times New Roman 总在第一位，即使电脑上没有安装。
+    """
+    installed = fonts.available_fonts()
+    installed_cf = {f.casefold() for f in installed}
+    common = [f for f in COMMON_FONTS
+              if f == fonts.DEFAULT_FONT or f.casefold() in installed_cf]
+    common_cf = {f.casefold() for f in common}
+    return common + [f for f in installed if f.casefold() not in common_cf]
+
+
+def font_note(name: str | None) -> str:
+    """
+    说明某个字体实际会用哪个字体显示。
+
+    Parameters
+    ----------
+    name : str or None
+        下拉框里选中的字体名。
+
+    Returns
+    -------
+    str
+        字体已安装时返回空字符串；否则返回“未安装 X，实际使用 Y”之类的提示。
+    """
+    if not name or fonts.font_exists(name):
+        return ""
+    used = fonts.resolve_font(name, warn=False)
+    return f"未安装此字体，改用 {used}"
 
 
 def _dropdown(label: str, options: list[tuple[str, str]], value: str,
@@ -64,6 +104,35 @@ def _dropdown(label: str, options: list[tuple[str, str]], value: str,
     return ft.Dropdown(
         label=label, value=value, width=width, dense=True, on_select=on_select,
         options=[ft.DropdownOption(key=k, text=t) for k, t in options],
+    )
+
+
+def _font_dropdown(label: str, choices: list[str], width: float = 230,
+                   on_select: Callable[[ft.Event], Any] | None = None) -> ft.Dropdown:
+    """
+    创建可输入搜索的字体下拉框，默认选中 Times New Roman。
+
+    Parameters
+    ----------
+    label : str
+        标签文字。
+    choices : list of str
+        字体名称列表，见 font_choices()。
+    width : float, optional
+        宽度，默认 230。
+    on_select : callable or None, optional
+        选中后的回调，默认 None。
+
+    Returns
+    -------
+    flet.Dropdown
+        下拉框控件。
+    """
+    return ft.Dropdown(
+        label=label, value=fonts.DEFAULT_FONT, width=width, dense=True,
+        editable=True, enable_filter=True, menu_height=360, on_select=on_select,
+        options=[ft.DropdownOption(key=f, text=f) for f in choices],
+        helper_text=font_note(fonts.DEFAULT_FONT) or None,
     )
 
 
@@ -157,6 +226,9 @@ class SemFigureApp:
         # ---- 组图页状态 ----
         self.panel_files: list[Path] = []
 
+        # 字体列表：扫描一次系统字体，两个页面共用
+        self.font_choices = font_choices()
+
         self._build_scalebar_controls()
         self._build_combine_controls()
 
@@ -228,6 +300,8 @@ class SemFigureApp:
         self.length = _number_field("标尺长度", "10", hint="留空=自动")
         self.units = _dropdown("单位", UNIT_OPTIONS, "um", 100, auto)
         self.fontsize = _number_field("字号 (pt)", "14", 100)
+        self.bar_font = _font_dropdown("字体", self.font_choices,
+                                       on_select=self._on_sem_font_change)
         self.bar_color = _dropdown("颜色", COLOR_OPTIONS, "white", 110, auto)
         self.location = _dropdown("位置", LOCATION_OPTIONS, "lower right", 110, auto)
         self.box = ft.Switch(label="半透明黑底", value=False, on_change=auto)
@@ -269,6 +343,7 @@ class SemFigureApp:
                              border=ft.Border.all(1, ft.Colors.OUTLINE_VARIANT)),
                 ft.Text("标尺", weight=ft.FontWeight.BOLD),
                 ft.Row([self.length, self.units, self.fontsize], wrap=True),
+                self.bar_font,
                 ft.Row([self.bar_color, self.location], wrap=True),
                 ft.Row([self.box, self.stretch], wrap=True),
                 self.crop,
@@ -320,7 +395,7 @@ class SemFigureApp:
         -------
         dict
             可直接传给 SEMImage.plot()/save() 的参数
-            （length、units、fontsize、color、location、box、stretch）。
+            （length、units、fontsize、font、color、location、box、stretch）。
 
         Raises
         ------
@@ -334,6 +409,7 @@ class SemFigureApp:
             length=length,
             units=self.units.value,
             fontsize=_parse_float(self.fontsize, "字号"),
+            font=(self.bar_font.value or "").strip() or None,
             color=self.bar_color.value,
             location=self.location.value,
             box=bool(self.box.value),
@@ -430,6 +506,19 @@ class SemFigureApp:
         e : flet.Event or None, optional
             触发事件，默认 None。
         """
+        await self._update_sem_preview()
+
+    async def _on_sem_font_change(self, e: ft.Event) -> None:
+        """
+        选择字体后更新提示并重画预览。
+
+        Parameters
+        ----------
+        e : flet.Event
+            选择事件。
+        """
+        self.bar_font.helper_text = font_note(self.bar_font.value) or None
+        self.bar_font.update()
         await self._update_sem_preview()
 
     async def _update_sem_preview(self) -> None:
@@ -566,6 +655,8 @@ class SemFigureApp:
         self.gap_mm = _number_field("间距 (mm)", "2", 100)
         self.label_size = _number_field("编号字号 (pt)", "10", 120)
         self.label_color = _dropdown("编号颜色", COLOR_OPTIONS, "white", 120)
+        self.label_font = _font_dropdown("编号字体", self.font_choices,
+                                         on_select=self._on_label_font_change)
         self.labels = ft.TextField(label="自定义编号", dense=True,
                                    hint_text="留空=(a),(b),(c)…；用逗号分隔")
         self.panel_dpi = _number_field("dpi", "600", 100)
@@ -602,6 +693,7 @@ class SemFigureApp:
                 ft.Text("版式", weight=ft.FontWeight.BOLD),
                 ft.Row([self.ncols, self.width_mm, self.gap_mm], wrap=True),
                 ft.Row([self.label_size, self.label_color], wrap=True),
+                self.label_font,
                 self.labels,
                 ft.Row([self.panel_dpi]),
             ],
@@ -715,7 +807,8 @@ class SemFigureApp:
         -------
         dict
             可直接传给 combine_images() 的参数
-            （ncols、width_mm、gap_mm、labels、label_size、label_color、dpi）。
+            （ncols、width_mm、gap_mm、labels、label_size、label_color、
+            label_font、dpi）。
 
         Raises
         ------
@@ -732,8 +825,21 @@ class SemFigureApp:
             labels=services.parse_labels(self.labels.value or "", len(self.panel_files)),
             label_size=_parse_float(self.label_size, "编号字号"),
             label_color=self.label_color.value,
+            label_font=(self.label_font.value or "").strip() or None,
             dpi=int(_parse_float(self.panel_dpi, "dpi")),
         )
+
+    def _on_label_font_change(self, e: ft.Event) -> None:
+        """
+        选择编号字体后更新提示。
+
+        Parameters
+        ----------
+        e : flet.Event
+            选择事件。
+        """
+        self.label_font.helper_text = font_note(self.label_font.value) or None
+        self.label_font.update()
 
     async def _on_preview_panel(self, e: ft.Event) -> None:
         """

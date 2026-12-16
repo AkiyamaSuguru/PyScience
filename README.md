@@ -76,9 +76,9 @@ uv run --extra gui pyscience-sem
 uv run --extra gui python -m pyscience.apps.sem_figure
 ```
 
-- **SEM 标尺**页：批量添加 SEM 图 → 调整标尺长度、单位、字号、颜色、位置 → 预览 → 导出当前或全部导出（1:1 像素）；
+- **SEM 标尺**页：批量添加 SEM 图 → 调整标尺长度、单位、字号、字体、颜色、位置 → 预览 → 导出当前或全部导出（1:1 像素）；
   导出的图可以自动加入组图列表。
-- **组图**页：调整顺序、每行张数、总宽度、间距、编号 → 预览 → 保存为 TIFF / PNG / PDF。
+- **组图**页：调整顺序、每行张数、总宽度、间距、编号及其字体 → 预览 → 保存为 TIFF / PNG / PDF。
 
 Windows 用户可以直接下载打包好的 `PyScience-SEM.exe`（见仓库的 Releases 或 Actions 页面），
 自己打包的步骤见 [docs/build_windows_exe.md](docs/build_windows_exe.md)。
@@ -88,6 +88,7 @@ Windows 用户可以直接下载打包好的 `PyScience-SEM.exe`（见仓库的 
 ```text
 PyScience/
 ├── src/pyscience/
+│   ├── fonts.py             # 绘图字体查找与回退（各工具共用）
 │   ├── sem/                 # SEM 图像工具（库）
 │   │   ├── scalebar.py      # SEMImage：读取、裁剪、标尺、导出
 │   │   └── combine.py       # combine_images：组图

@@ -20,6 +20,8 @@ from matplotlib.axes import Axes
 from matplotlib.figure import Figure
 from matplotlib_scalebar.scalebar import ScaleBar
 
+from pyscience.fonts import resolve_font
+
 __all__ = ["SEMImage", "to_meter"]
 
 # 长度单位 → 米。"µ"(U+00B5) 和 "μ"(U+03BC) 两种写法都要收
@@ -305,7 +307,8 @@ class SEMImage:
     def add_scalebar(self, ax: Axes, length: float | None = 5,
                      units: str = "um", *, fontsize: float = 14,
                      color: str = "white", location: str = "lower right",
-                     box: bool = False, **kwargs) -> ScaleBar:
+                     box: bool = False, font: str | Path | None = None,
+                     **kwargs) -> ScaleBar:
         """
         在已有的 ax 上加标尺（ax 里显示的必须是这张图，且没有缩放过数组）。
 
@@ -325,6 +328,10 @@ class SEMImage:
             标尺位置，如 "lower right"、"lower left"，默认 "lower right"。
         box : bool, optional
             True 时加半透明黑底，默认 False。
+        font : str or pathlib.Path or None, optional
+            标尺文字字体，可以是字体名（如 "Times New Roman"）或字体文件路径；
+            None 使用 matplotlib 默认字体，默认 None。找不到时按
+            pyscience.fonts.resolve_font() 的规则回退并发出警告。
         **kwargs
             其他参数原样传给 ScaleBar，如 width_fraction、scale_loc。
 
@@ -336,6 +343,9 @@ class SEMImage:
         opts: dict = dict(color=color, location=location,
                           box_color="black", box_alpha=0.5 if box else 0,
                           font_properties={"size": fontsize})
+        family = resolve_font(font)
+        if family is not None:
+            opts["font_properties"]["family"] = family
         if length is not None:
             opts.update(fixed_value=length, fixed_units=units)
         opts.update(kwargs)
@@ -396,7 +406,7 @@ class SEMImage:
         stretch : bool or tuple of float, optional
             False 保持原始灰度（默认）；True 或 (低, 高) 百分位数拉伸对比度。
         **bar_kwargs
-            传给 add_scalebar() 的参数，如 fontsize、color、box。
+            传给 add_scalebar() 的参数，如 fontsize、font、color、box。
 
         Returns
         -------
@@ -434,7 +444,7 @@ class SEMImage:
         dpi : int, optional
             分辨率，必须和 plot() 里的一致，默认 300。
         **plot_kwargs
-            传给 plot() 的其他参数，如 stretch、fontsize、color、box。
+            传给 plot() 的其他参数，如 stretch、fontsize、font、color、box。
 
         Returns
         -------

@@ -10,12 +10,14 @@ image_combiner —— 把多张图拼成带 (a)(b)(c) 编号的组图
 import matplotlib.pyplot as plt
 from PIL import Image
 
+from pyscience.fonts import resolve_font
+
 __all__ = ["combine_images"]
 
 
 def combine_images(image_paths, ncols=2, width_mm=180, gap_mm=2,
                    labels=None, label_size=10, label_color="white",
-                   dpi=600, save_path="combined.tif"):
+                   dpi=600, save_path="combined.tif", label_font=None):
     """
     将已有图像按网格拼成一张带 (a)(b)(c) 编号的组图。
 
@@ -43,6 +45,10 @@ def combine_images(image_paths, ncols=2, width_mm=180, gap_mm=2,
     save_path : str or pathlib.Path or None, optional
         保存路径，格式由扩展名决定，默认 "combined.tif"；
         None 时只返回 Figure、不保存（例如只想预览）。
+    label_font : str or pathlib.Path or None, optional
+        编号字体，可以是字体名（如 "Times New Roman"）或字体文件路径；
+        None 使用 matplotlib 默认字体，默认 None。找不到时按
+        pyscience.fonts.resolve_font() 的规则回退并发出警告。
 
     Returns
     -------
@@ -52,6 +58,9 @@ def combine_images(image_paths, ncols=2, width_mm=180, gap_mm=2,
     images = [Image.open(p).convert("RGB") for p in image_paths]
     if labels is None:
         labels = [f"({chr(97 + i)})" for i in range(len(images))]
+
+    family = resolve_font(label_font)
+    font_kw = {} if family is None else {"fontfamily": family}
 
     rows = [images[i:i + ncols] for i in range(0, len(images), ncols)]
 
@@ -75,7 +84,7 @@ def combine_images(image_paths, ncols=2, width_mm=180, gap_mm=2,
             ax.axis("off")
             ax.text(0.03, 0.96, labels[k], transform=ax.transAxes,
                     ha="left", va="top", fontsize=label_size,
-                    fontweight="bold", color=label_color)
+                    fontweight="bold", color=label_color, **font_kw)
             left += w + gap_mm
             k += 1
         top -= h + gap_mm
