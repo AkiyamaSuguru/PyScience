@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "pyscience"
-version = "0.3.0"
+version = "0.1.1"
 description = "Small Python tools for scientific data processing (SEM scale bars, figure panels, ...)"
 readme = "README.md"
 license = "GPL-3.0-or-later"

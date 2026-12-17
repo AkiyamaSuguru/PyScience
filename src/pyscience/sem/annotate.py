@@ -94,6 +94,11 @@ class Annotation:
         文字字号，单位 pt，默认 14。
     font : str or pathlib.Path or None
         文字字体；None 时使用 draw_annotations() 传入的默认字体。
+    linestyle : str
+        线型："solid"（实线，默认）、"dashed"（虚线）、"dotted"（点线），
+        也可以用 matplotlib 的 "-"、"--"、":" 等写法。
+    text_box : bool
+        True 时在文字下面垫一块半透明黑底，便于在亮背景上看清，默认 False。
     """
 
     kind: ClassVar[str] = "annotation"
@@ -102,6 +107,8 @@ class Annotation:
     linewidth: float = field(default=2.0, kw_only=True)
     fontsize: float = field(default=14.0, kw_only=True)
     font: str | Path | None = field(default=None, kw_only=True)
+    linestyle: str = field(default="solid", kw_only=True)
+    text_box: bool = field(default=False, kw_only=True)
 
     def draw(self, ax: Axes, *, pixel_size: float | None = None,
              font: str | Path | None = None) -> None:
@@ -120,9 +127,18 @@ class Annotation:
         raise NotImplementedError
 
     def _text_kw(self, font: str | Path | None) -> dict:
-        """文字的公共参数：颜色、字号、字体。"""
-        return dict(color=self.color, fontsize=self.fontsize,
-                    **_font_kw(self.font if self.font is not None else font))
+        """文字的公共参数：颜色、字号、字体，以及可选的半透明黑底。"""
+        kw = dict(color=self.color, fontsize=self.fontsize,
+                  **_font_kw(self.font if self.font is not None else font))
+        if self.text_box:
+            kw["bbox"] = dict(boxstyle="round,pad=0.25", facecolor="black",
+                              alpha=0.5, edgecolor="none")
+        return kw
+
+    def _line_kw(self) -> dict:
+        """线条的公共参数：颜色、线宽、线型。"""
+        return dict(edgecolor=self.color, linewidth=self.linewidth,
+                    linestyle=self.linestyle)
 
 
 @dataclass
@@ -138,6 +154,8 @@ class Arrow(Annotation):
         箭头尖端 (x, y)，单位 px。
     text : str, optional
         写在箭尾的文字，默认 ""（不写）。
+    head_scale : float, optional
+        箭头（三角形）大小的倍数，1 表示按线宽自动选择的大小，默认 1。
     """
 
     kind: ClassVar[str] = "arrow"
@@ -145,6 +163,7 @@ class Arrow(Annotation):
     tail: Point
     head: Point
     text: str = ""
+    head_scale: float = 1.0
 
     def draw(self, ax: Axes, *, pixel_size: float | None = None,
              font: str | Path | None = None) -> None:
@@ -153,13 +172,26 @@ class Arrow(Annotation):
         # 文字放在箭尾外侧，避免压住箭杆
         ha = "left" if dx > abs(dy) else "right" if -dx > abs(dy) else "center"
         va = "top" if dy > abs(dx) else "bottom" if -dy > abs(dx) else "center"
-        ax.annotate(
-            self.text, xy=self.head, xytext=self.tail,
-            ha=ha, va=va, **self._text_kw(font),
-            arrowprops=dict(arrowstyle="-|>", color=self.color, lw=self.linewidth,
-                            mutation_scale=6 * self.linewidth + 6,
-                            shrinkA=0, shrinkB=0),
-        )
+        head = dict(arrowstyle="-|>", color=self.color, lw=self.linewidth,
+                    mutation_scale=(6 * self.linewidth + 6) * self.head_scale,
+                    shrinkA=0, shrinkB=0)
+        solid = self.linestyle in ("solid", "-")
+        # 虚线/点线时箭杆用该线型，箭头另外用实线画，否则箭头的轮廓也会变成虚线
+        # 箭杆停在箭头底部（"-|>" 箭头长 0.4 × mutation_scale 点），免得从尖端露出来
+        shaft = head if solid else dict(head, arrowstyle="-", linestyle=self.linestyle,
+                                        shrinkB=0.3 * head["mutation_scale"])
+        ax.annotate(self.text, xy=self.head, xytext=self.tail,
+                    ha=ha, va=va, **self._text_kw(font), arrowprops=shaft)
+        if not solid:
+            # 实线箭头只画最后一小段：长度等于箭头本身（点 → 像素 → 数据坐标）
+            length = max(math.hypot(dx, dy), 1e-9)
+            x0, _ = ax.transData.transform((0, 0))
+            x1, _ = ax.transData.transform((1, 0))
+            px_per_data = max(abs(x1 - x0), 1e-9)
+            head_len = 0.4 * head["mutation_scale"] * ax.figure.dpi / 72 / px_per_data
+            t = min(head_len / length, 1.0)
+            near = (self.head[0] + dx * t, self.head[1] + dy * t)
+            ax.annotate("", xy=self.head, xytext=near, arrowprops=head)
 
 
 @dataclass
@@ -212,7 +244,7 @@ class Circle(Annotation):
              font: str | Path | None = None) -> None:
         """见 Annotation.draw()。"""
         ax.add_patch(patches.Circle(self.center, self.radius, fill=False,
-                                    edgecolor=self.color, linewidth=self.linewidth))
+                                    **self._line_kw()))
         if self.text:
             d = self.radius / math.sqrt(2)
             ax.text(self.center[0] + d, self.center[1] - d, " " + self.text,
@@ -246,7 +278,7 @@ class Rectangle(Annotation):
         x0, x1 = sorted((self.corner1[0], self.corner2[0]))
         y0, y1 = sorted((self.corner1[1], self.corner2[1]))
         ax.add_patch(patches.Rectangle((x0, y0), x1 - x0, y1 - y0, fill=False,
-                                       edgecolor=self.color, linewidth=self.linewidth))
+                                       **self._line_kw()))
         if self.text:
             ax.text(x0, y0, self.text, ha="left", va="bottom", **self._text_kw(font))
 
@@ -338,7 +370,8 @@ class Measure(Annotation):
         """见 Annotation.draw()。"""
         ax.annotate("", xy=self.end, xytext=self.start,
                     arrowprops=dict(arrowstyle="|-|", color=self.color,
-                                    lw=self.linewidth, shrinkA=0, shrinkB=0,
+                                    lw=self.linewidth, linestyle=self.linestyle,
+                                    shrinkA=0, shrinkB=0,
                                     mutation_scale=3 * self.linewidth + 4))
         # 文字放在线段中点，沿垂直于线段的方向偏到"上方"一侧（竖线时在左侧）
         (x0, y0), (x1, y1) = self.start, self.end

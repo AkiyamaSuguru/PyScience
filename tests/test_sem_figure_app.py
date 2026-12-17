@@ -25,8 +25,8 @@ def test_bar_options_from_defaults():
     ui = appmod.SemFigureApp(_DummyPage())
     opts = ui._bar_options()
     assert opts == dict(length=10, units="um", fontsize=14.0, font="Times New Roman",
-                        color="white", location="lower right", scale_loc="top",
-                        box=False, stretch=False)
+                        color="#FFFFFF", location="lower right", scale_loc="top",
+                        box=False, stretch=False, width_fraction=0.01)
     assert isinstance(opts["length"], int)
     ui.length.value = "2.5"
     assert ui._bar_options()["length"] == 2.5
@@ -61,8 +61,19 @@ def test_combine_options_validation():
 
 def test_text_position_option():
     ui = appmod.SemFigureApp(_DummyPage())
-    ui.text_loc.value = "bottom"
+    ui.text_loc.selected = ["bottom"]
     assert ui._bar_options()["scale_loc"] == "bottom"
+
+
+def test_bar_style_controls():
+    ui = appmod.SemFigureApp(_DummyPage())
+    ui.bar_width.value = 2.5
+    ui.fontsize_slider.value = 20
+    ui.bar_color_picker.value = "yellow"
+    opts = ui._bar_options()
+    assert opts["width_fraction"] == 0.025
+    assert opts["fontsize"] == 20.0
+    assert opts["color"] == "#FFFF00"
 
 
 def _ui_with_image():
@@ -88,7 +99,8 @@ def test_make_annotation_two_point_tools(tool):
     ui = _ui_with_image()
     ann = ui.make_annotation(tool, (10, 10), (110, 10))
     assert ann.kind == tool
-    assert ann.color == "yellow" and ann.linewidth == 2.0
+    assert ann.color == "#FFEB3B" and ann.linewidth == 2.0
+    assert ann.linestyle == "solid" and ann.text_box is False
     assert ann.font == "Times New Roman"
     with pytest.raises(ValueError):
         ui.make_annotation(tool, (10, 10))
@@ -102,9 +114,43 @@ def test_make_annotation_text_and_measure_label():
     assert ui.make_annotation("text", (5, 5)).text == "裂纹"
     m = ui.make_annotation("measure", (0, 0), (100, 0))
     assert ui._describe(m) == "测量线 5.00 µm"
-    ui.ann_width.value = "x"
+    ui.ann_digits.value = "2"
+    assert ui._describe(ui.make_annotation("measure", (0, 0), (100, 0))) == "测量线 5.0 µm"
     with pytest.raises(ValueError):
-        ui.make_annotation("arrow", (0, 0), (1, 1))
+        ui.make_annotation("spiral", (0, 0), (1, 1))
+
+
+def test_annotation_style_controls():
+    ui = _ui_with_image()
+    ui.ann_width_slider.value = 6
+    ui.ann_fontsize.value = 30
+    ui.ann_head.value = 2.0
+    ui.ann_color_picker.value = "#ff3b30"
+    ui.ann_linestyle.selected = ["dashed"]
+    ui.ann_text_box.value = True
+    arrow = ui.make_annotation("arrow", (0, 0), (50, 50))
+    assert (arrow.linewidth, arrow.fontsize, arrow.head_scale) == (6.0, 30.0, 2.0)
+    assert arrow.color == "#FF3B30" and arrow.linestyle == "dashed" and arrow.text_box
+
+
+def test_tool_steps_and_overlay():
+    ui = _ui_with_image()
+    assert ui.tool == "none" and ui._overlay_shapes() == []
+    ui.ann_tool_buttons._value = "measure"
+    ui._update_step_banner()
+    assert "第 1 步" in ui.ann_hint.value and not ui.cancel_hint.visible
+    ui._hover_point = (100, 0)
+    first = ui._overlay_shapes()          # 还没点第一个点：只有十字光标
+    ui._pending_point = (0, 0)
+    ui._update_step_banner()
+    assert "第 2 步" in ui.ann_hint.value and ui.cancel_hint.visible
+    second = ui._overlay_shapes()         # 已点第一个点：多了虚线、端点和实时长度
+    assert len(second) > len(first)
+    labels = [s.value for s in second if isinstance(s, ft.canvas.Text)]
+    assert "5.00 µm" in labels
+    ui._cancel_pending = lambda: setattr(ui, "_pending_point", None)
+    ui._on_cancel_point(None)
+    assert ui._pending_point is None
 
 
 def test_annotations_for_current_image():
@@ -113,3 +159,32 @@ def test_annotations_for_current_image():
     ui.annotations[ui.current_path] = [ui.make_annotation("arrow", (0, 0), (5, 5))]
     assert len(ui._annotations_for(ui.current_path)) == 1
     assert ui._annotations_for(None) is None
+
+
+def test_widget_helpers():
+    from pyscience.apps.sem_figure import widgets
+
+    assert widgets.to_hex("white") == "#FFFFFF"
+    with pytest.raises(ValueError):
+        widgets.to_hex("not-a-color")
+    picker = widgets.ColorPicker(widgets.ANNOTATION_SWATCHES, "#FFEB3B")
+    seen = []
+    picker.on_change = seen.append
+    picker.value = "red"
+    assert picker.value == "#FF0000" and seen == ["#FF0000"]
+    slider = widgets.LabeledSlider("线宽", 2, 0.5, 10, 0.5, unit=" pt")
+    slider.value = 3.5
+    assert slider.value == 3.5 and slider.value_text.value == "3.5 pt"
+    assert not widgets.is_mounted(slider.control)
+
+
+@pytest.mark.parametrize("tool", ["arrow", "text", "circle", "rectangle", "measure"])
+def test_overlay_shapes_each_tool(tool):
+    from pyscience.apps.sem_figure import widgets
+
+    hover = widgets.overlay_shapes(tool, None, (50, 50), "#FFEB3B", 2, "abc", "")
+    drag = widgets.overlay_shapes(tool, (10, 10), (60, 80), "#FFEB3B", 2, "abc", "1 µm")
+    assert hover
+    if tool != "text":
+        assert len(drag) > len(hover)
+    assert widgets.overlay_shapes(tool, None, None, "#FFEB3B", 2, "", "") == []

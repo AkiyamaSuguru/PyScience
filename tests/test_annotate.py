@@ -88,3 +88,36 @@ def test_scale_loc_default_top():
     bar = sem.add_scalebar(ax, 5, scale_loc="bottom")
     assert bar.scale_loc == "bottom"
     plt.close(fig)
+
+
+def test_style_options_draw():
+    fig, ax = plt.subplots()
+    ax.imshow(make_sem_array()[:200, :200])
+    anns = [
+        Arrow((10, 10), (50, 50), "a", linestyle="dashed", head_scale=2, text_box=True),
+        Circle((120, 120), 30, linestyle="dotted"),
+        Rectangle((5, 150), (60, 190), "b", linestyle="--", text_box=True),
+        Measure((20, 100), (180, 100), linestyle="dashed", text_box=True),
+    ]
+    draw_annotations(ax, anns, pixel_size=50e-9)
+    circle = next(p for p in ax.patches if isinstance(p, patches.Circle))
+    assert circle.get_linestyle() in (":", "dotted")
+    boxed = [t for t in ax.texts if t.get_bbox_patch() is not None]
+    assert len(boxed) == 3
+    fig.canvas.draw()
+    plt.close(fig)
+
+
+def test_dashed_arrow_has_solid_head():
+    import matplotlib.pyplot as plt
+    import numpy as np
+
+    from pyscience.sem import annotate
+
+    fig, ax = plt.subplots()
+    ax.imshow(np.zeros((100, 200)))
+    annotate.Arrow((10, 10), (150, 80), linestyle="dashed", linewidth=4).draw(ax)
+    arrows = [t.arrow_patch for t in ax.texts if t.arrow_patch is not None]
+    assert len(arrows) == 2                       # 虚线箭杆 + 实线箭头
+    assert arrows[0].get_linestyle() != "-" and arrows[1].get_linestyle() in ("-", "solid")
+    plt.close(fig)
