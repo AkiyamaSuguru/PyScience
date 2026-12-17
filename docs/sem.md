@@ -48,6 +48,7 @@ fig = sem.plot(10, "um", font="Times New Roman")   # 标尺文字用新罗马字
 
 sem.save("out.png", length=10)               # 1:1 导出
 sem.save("out.tif", length=10, box=True)
+fig = sem.plot(10, "um", scale_loc="bottom") # 文字放在比例尺下方（默认 "top"，上方）
 ```
 
 注意：
@@ -55,7 +56,53 @@ sem.save("out.tif", length=10, box=True)
 - `plot()` 的 `length` 默认是 50，`save()` 的 `length` 默认是 5，建议总是显式写出来；
 - 导出时不要用 `bbox_inches="tight"`，否则会加白边、改变尺寸；
 - `fontsize` 是 pt，和 `dpi` 一起决定文字占多少像素（`dpi=300` 时 14 pt ≈ 58 px）；
-- `font` 默认 None（matplotlib 默认字体 DejaVu Sans），字体规则见下面的“字体”一节。
+- `font` 默认 None（matplotlib 默认字体 DejaVu Sans），字体规则见下面的“字体”一节；
+- `scale_loc` 是标尺文字相对比例尺的位置：`"top"`（默认）、`"bottom"`、`"left"`、`"right"`。
+  v0.3.0 起默认在上方，想要 v0.2.0 及以前的样子请写 `scale_loc="bottom"`。
+
+### 测量
+
+```python
+sem.measure((100, 700), (600, 700))              # 两点间实际距离，默认单位 µm
+sem.measure((100, 700), (600, 700), unit="nm")
+```
+
+点的坐标是图像像素 (x, y)：x 向右、y 向下，原点在左上角；裁剪信息栏后的图也一样。
+可以用它量涂层厚度、颗粒直径、裂纹长度等。
+
+## 标注
+
+`pyscience.sem` 提供 5 种标注，坐标都是图像像素 (x, y)，线宽和字号单位是 pt：
+
+| 类 | 参数 | 用途 |
+| --- | --- | --- |
+| `Arrow(tail, head, text="")` | 箭尾、箭头尖端、箭尾文字 | 指出裂纹、孔洞、析出相 |
+| `Text(xy, text)` | 文字中心、文字 | 写样品条件、区域编号 |
+| `Circle(center, radius, text="")` | 圆心、半径 (px)、右上方文字 | 圈出颗粒、孔洞 |
+| `Rectangle(corner1, corner2, text="")` | 两个对角、左上方文字 | 框出 EDS 区域、放大区域 |
+| `Measure(start, end, unit="um", text="", digits=3)` | 起点、终点、单位 | 测量线，自动标出实际长度 |
+
+所有标注都可以加关键字参数 `color`（默认 `"yellow"`）、`linewidth`（默认 2）、
+`fontsize`（默认 14）、`font`（默认与标尺相同）。
+
+```python
+from pyscience.sem import Arrow, Circle, Measure, Rectangle, Text
+
+anns = [
+    Arrow((300, 150), (420, 260), "裂纹"),
+    Text((150, 80), "800 °C", fontsize=20),
+    Circle((800, 300), 70, "孔洞", color="red"),
+    Rectangle((900, 500), (1100, 650), "EDS"),
+    Measure((100, 700), (600, 700)),                 # → 26.0 µm
+    Measure((1150, 100), (1150, 450), unit="nm", color="cyan"),
+]
+fig = sem.plot(10, "um", font="Times New Roman", annotations=anns)
+sem.save("annotated.png", 10, "um", annotations=anns)
+```
+
+也可以用 `draw_annotations(ax, anns, pixel_size=sem.pixel_size)` 画到自己的 matplotlib 图上。
+标注文字里的中文会自动换用电脑上已安装的中文字体（宋体、Songti SC、Noto Serif CJK SC 等），
+西文和数字仍用所选字体。
 
 ### 其他常用属性
 
@@ -114,3 +161,9 @@ resolve_font("Times New Roman")    # 实际会用哪个字体
 界面里的“手动像素尺寸”只在文件读不到 SEM 元数据时才会用到。
 “字体”和“编号字体”默认是 Times New Roman，可以输入字体名搜索；
 电脑上没有所选字体时，下拉框下方会提示实际使用的字体。
+“文字位置”选择标尺文字在比例尺上方（默认）还是下方。
+
+“标注”一栏：选一个标注工具，在右边预览图上点击即可添加（箭头、圆圈、方框、测量线点两下，
+文字点一下），下方列表可以逐个删除，也可以撤销或清空本图标注。每张图的标注分开保存，
+导出时一起画进图里；测量线的单位跟随标尺单位，颜色、线宽在标注一栏设置，字号和字体与标尺相同。
+标注只在程序打开期间保存，关闭程序后不会保留。

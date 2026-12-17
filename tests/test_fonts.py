@@ -84,3 +84,12 @@ def test_combine_label_font(tmp_path):
     assert all(t.get_fontweight() == "bold" for t in texts)
     fig.canvas.draw()
     plt.close(fig)
+
+
+def test_font_family_with_cjk_keeps_requested_font_first():
+    from pyscience.fonts import CJK_FALLBACKS, font_family_with_cjk
+
+    fam = font_family_with_cjk("DejaVu Sans")
+    assert fam[0] == "DejaVu Sans"
+    assert all(name in CJK_FALLBACKS for name in fam[1:])
+    assert font_family_with_cjk(None)[0]

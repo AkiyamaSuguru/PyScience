@@ -15,6 +15,7 @@ SEM 标尺与组图 —— Flet 图形界面。
 from __future__ import annotations
 
 import asyncio
+import math
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -23,6 +24,7 @@ import flet as ft
 
 from pyscience import __version__, fonts
 from pyscience.apps.sem_figure import services
+from pyscience.sem import annotate
 
 __all__ = ["SemFigureApp", "main", "run"]
 
@@ -35,6 +37,22 @@ LOCATION_OPTIONS = [
 ]
 COLOR_OPTIONS = [("white", "白色"), ("black", "黑色"), ("yellow", "黄色")]
 FORMAT_OPTIONS = [("png", "PNG"), ("tif", "TIFF"), ("jpg", "JPEG")]
+SCALE_LOC_OPTIONS = [("top", "上方"), ("bottom", "下方")]
+ANNOTATION_TOOLS = [
+    ("none", "不标注"), ("arrow", "箭头"), ("text", "文字"),
+    ("circle", "圆圈"), ("rectangle", "方框"), ("measure", "测量线"),
+]
+ANNOTATION_COLORS = [("yellow", "黄色"), ("white", "白色"), ("black", "黑色"),
+                     ("red", "红色"), ("cyan", "青色")]
+TOOL_HINTS = {
+    "none": "选一个标注工具，然后在右边预览图上点击。",
+    "arrow": "箭头：先点箭尾（文字写在这里），再点箭头指向的位置。",
+    "text": "文字：先在“标注文字”里输入，再在图上点一下放置。",
+    "circle": "圆圈：先点圆心，再点圆边上的一点。",
+    "rectangle": "方框：依次点方框的两个对角。",
+    "measure": "测量线：点起点和终点，自动标出实际长度（单位同标尺）。",
+}
+TOOL_NAMES = dict(ANNOTATION_TOOLS)
 #: 排在字体列表最前面的常用字体（没安装的也保留 Times New Roman，会自动回退）。
 COMMON_FONTS = ["Times New Roman", "Arial", "Helvetica", "Calibri",
                 "Liberation Serif", "Liberation Sans", "DejaVu Serif", "DejaVu Sans"]
@@ -222,6 +240,13 @@ class SemFigureApp:
         # ---- SEM 标尺页状态 ----
         self.sem_files: list[Path] = []
         self.sem_index: int | None = None
+        self.annotations: dict[Path, list[annotate.Annotation]] = {}
+        self._pending_point: tuple[float, float] | None = None   # 两点式标注的第一个点
+        self._preview_png: bytes | None = None
+        self._image_shape: tuple[int, int] | None = None         # 当前图 (高, 宽)，px
+        self._pixel_size: float | None = None                    # 当前图像素尺寸，m/px
+        self._preview_box: tuple[float, float] = (900.0, 640.0)  # 预览区可用大小
+        self._display_scale: float = 0.0                         # 显示像素 / 图像像素
 
         # ---- 组图页状态 ----
         self.panel_files: list[Path] = []
@@ -304,6 +329,7 @@ class SemFigureApp:
                                        on_select=self._on_sem_font_change)
         self.bar_color = _dropdown("颜色", COLOR_OPTIONS, "white", 110, auto)
         self.location = _dropdown("位置", LOCATION_OPTIONS, "lower right", 110, auto)
+        self.text_loc = _dropdown("文字位置", SCALE_LOC_OPTIONS, "top", 120, auto)
         self.box = ft.Switch(label="半透明黑底", value=False, on_change=auto)
         self.crop = ft.Switch(label="自动裁掉信息栏", value=True, on_change=auto)
         self.stretch = ft.Switch(label="拉伸对比度", value=False, on_change=auto)
@@ -313,12 +339,23 @@ class SemFigureApp:
         self.out_dir = ft.TextField(label="输出文件夹", dense=True, expand=True,
                                     hint_text="留空=原图所在文件夹/scalebar")
         self.send_to_panel = ft.Checkbox(label="导出后加入组图列表", value=True)
+        # ---- 标注 ----
+        self.ann_tool = _dropdown("标注工具", ANNOTATION_TOOLS, "none", 140,
+                                  self._on_tool_change)
+        self.ann_color = _dropdown("颜色", ANNOTATION_COLORS, "yellow", 110)
+        self.ann_width = _number_field("线宽 (pt)", "2", 100)
+        self.ann_text = ft.TextField(label="标注文字", dense=True,
+                                     hint_text="箭头、圆圈、方框旁的文字，可留空")
+        self.ann_hint = ft.Text(TOOL_HINTS["none"], size=12,
+                                color=ft.Colors.ON_SURFACE_VARIANT)
+        self.ann_list = ft.ListView(spacing=0)
         self.sem_info = ft.Text("", selectable=True, size=12)
         self.sem_busy = ft.ProgressRing(width=18, height=18, visible=False)
         self.sem_preview = ft.Container(
             content=self._placeholder("点击“添加 SEM 图片”开始"),
             expand=True, alignment=ft.Alignment.CENTER,
             bgcolor=ft.Colors.SURFACE_CONTAINER_HIGHEST, border_radius=8, padding=8,
+            on_size_change=self._on_preview_resize,
         )
 
     def scalebar_view(self) -> ft.Control:
@@ -344,9 +381,21 @@ class SemFigureApp:
                 ft.Text("标尺", weight=ft.FontWeight.BOLD),
                 ft.Row([self.length, self.units, self.fontsize], wrap=True),
                 self.bar_font,
-                ft.Row([self.bar_color, self.location], wrap=True),
+                ft.Row([self.bar_color, self.location, self.text_loc], wrap=True),
                 ft.Row([self.box, self.stretch], wrap=True),
                 self.crop,
+                ft.Text("标注", weight=ft.FontWeight.BOLD),
+                ft.Row([self.ann_tool, self.ann_color, self.ann_width], wrap=True),
+                self.ann_text,
+                self.ann_hint,
+                ft.Container(self.ann_list, height=110, border_radius=8,
+                             border=ft.Border.all(1, ft.Colors.OUTLINE_VARIANT)),
+                ft.Row([
+                    ft.TextButton(content="撤销", icon=ft.Icons.UNDO,
+                                  on_click=self._on_undo_annotation),
+                    ft.TextButton(content="清空本图标注", icon=ft.Icons.DELETE_SWEEP,
+                                  on_click=self._on_clear_annotations),
+                ]),
                 ft.Text("像素尺寸（只在文件没有 SEM 元数据时使用）",
                         weight=ft.FontWeight.BOLD),
                 ft.Row([self.manual_px, self.manual_unit]),
@@ -395,7 +444,8 @@ class SemFigureApp:
         -------
         dict
             可直接传给 SEMImage.plot()/save() 的参数
-            （length、units、fontsize、font、color、location、box、stretch）。
+            （length、units、fontsize、font、color、location、scale_loc、box、
+            stretch）。标注不在这里，由 _annotations_for() 按图片给出。
 
         Raises
         ------
@@ -412,6 +462,7 @@ class SemFigureApp:
             font=(self.bar_font.value or "").strip() or None,
             color=self.bar_color.value,
             location=self.location.value,
+            scale_loc=self.text_loc.value,
             box=bool(self.box.value),
             stretch=bool(self.stretch.value),
         )
@@ -479,7 +530,11 @@ class SemFigureApp:
         """
         self.sem_files.clear()
         self.sem_index = None
+        self.annotations.clear()
+        self._pending_point = None
+        self._preview_png = None
         self._refresh_sem_list()
+        self._refresh_annotation_list()
         self.sem_info.value = ""
         self.sem_preview.content = self._placeholder("点击“添加 SEM 图片”开始")
         self.page.update()
@@ -494,7 +549,9 @@ class SemFigureApp:
             在 self.sem_files 里的序号。
         """
         self.sem_index = index
+        self._pending_point = None
         self._refresh_sem_list()
+        self._refresh_annotation_list()
         await self._update_sem_preview()
 
     async def _on_sem_option_change(self, e: ft.Event | None = None) -> None:
@@ -521,6 +578,286 @@ class SemFigureApp:
         self.bar_font.update()
         await self._update_sem_preview()
 
+    # ------------------------------------------------------------------
+    # 标注
+    # ------------------------------------------------------------------
+    @property
+    def current_path(self) -> Path | None:
+        """
+        当前选中的 SEM 图路径。
+
+        Returns
+        -------
+        pathlib.Path or None
+            没有选中图时为 None。
+        """
+        return None if self.sem_index is None else self.sem_files[self.sem_index]
+
+    def _annotations_for(self, path: Path | None) -> list[annotate.Annotation] | None:
+        """
+        某张图的标注列表。
+
+        Parameters
+        ----------
+        path : pathlib.Path or None
+            图片路径。
+
+        Returns
+        -------
+        list of Annotation or None
+            没有标注时为 None。
+        """
+        return self.annotations.get(path) or None if path is not None else None
+
+    def _preview_control(self) -> ft.Control:
+        """
+        按预览区大小生成可点击的预览图。
+
+        Returns
+        -------
+        flet.Control
+            包着预览图的 GestureDetector；图按原比例缩放到预览区内。
+        """
+        h, w = self._image_shape
+        box_w, box_h = self._preview_box
+        self._display_scale = max(min(box_w / w, box_h / h), 1e-6)
+        image = ft.Image(src=self._preview_png, width=w * self._display_scale,
+                         height=h * self._display_scale, fit=ft.BoxFit.FILL,
+                         gapless_playback=True)
+        tool = self.ann_tool.value
+        return ft.GestureDetector(
+            content=image, on_tap_down=self._on_preview_tap,
+            mouse_cursor=ft.MouseCursor.PRECISE if tool != "none" else ft.MouseCursor.BASIC,
+        )
+
+    def _on_preview_resize(self, e: ft.LayoutSizeChangeEvent) -> None:
+        """
+        预览区大小变化时，重新按比例缩放预览图。
+
+        Parameters
+        ----------
+        e : flet.LayoutSizeChangeEvent
+            尺寸变化事件，含 width、height。
+        """
+        self._preview_box = (max(e.width - 16, 50), max(e.height - 16, 50))
+        if self._preview_png is not None and self._image_shape is not None:
+            self.sem_preview.content = self._preview_control()
+            self.sem_preview.update()
+
+    def _annotation_style(self) -> dict[str, Any]:
+        """
+        从界面读取标注的样式。
+
+        Returns
+        -------
+        dict
+            color、linewidth、fontsize（与标尺字号相同）、font（与标尺字体相同）。
+
+        Raises
+        ------
+        ValueError
+            线宽或字号不是数字时。
+        """
+        return dict(
+            color=self.ann_color.value,
+            linewidth=_parse_float(self.ann_width, "线宽"),
+            fontsize=_parse_float(self.fontsize, "字号"),
+            font=(self.bar_font.value or "").strip() or None,
+        )
+
+    def make_annotation(self, tool: str, p1: tuple[float, float],
+                        p2: tuple[float, float] | None = None) -> annotate.Annotation:
+        """
+        按当前界面设置创建一个标注。
+
+        测量线只标实际长度，不使用“标注文字”；其余工具把“标注文字”写在图上。
+
+        Parameters
+        ----------
+        tool : str
+            "arrow"、"text"、"circle"、"rectangle" 或 "measure"。
+        p1 : tuple of float
+            第一个点 (x, y)，单位 px（图像像素坐标）。
+        p2 : tuple of float or None, optional
+            第二个点；"text" 不需要，默认 None。
+
+        Returns
+        -------
+        Annotation
+            新建的标注对象。
+
+        Raises
+        ------
+        ValueError
+            工具名不对、缺少第二个点、文字标注没有文字，或样式输入不是数字时。
+        """
+        style = self._annotation_style()
+        text = (self.ann_text.value or "").strip()
+        if tool == "text":
+            if not text:
+                raise ValueError("请先在“标注文字”里输入要写的文字")
+            return annotate.Text(p1, text, **style)
+        if p2 is None:
+            raise ValueError(f"{TOOL_NAMES.get(tool, tool)}需要两个点")
+        if tool == "arrow":
+            return annotate.Arrow(p1, p2, text, **style)
+        if tool == "circle":
+            return annotate.Circle(p1, math.dist(p1, p2), text, **style)
+        if tool == "rectangle":
+            return annotate.Rectangle(p1, p2, text, **style)
+        if tool == "measure":   # 测量线只标长度，不用“标注文字”
+            return annotate.Measure(p1, p2, self.units.value, **style)
+        raise ValueError(f"未知的标注工具：{tool}")
+
+    def _describe(self, ann: annotate.Annotation) -> str:
+        """
+        标注列表里显示的一行说明。
+
+        Parameters
+        ----------
+        ann : Annotation
+            标注对象。
+
+        Returns
+        -------
+        str
+            如 “测量线 26.0 µm”、“箭头：裂纹”。
+        """
+        name = TOOL_NAMES.get(ann.kind, ann.kind)
+        if isinstance(ann, annotate.Measure):
+            return f"{name} {ann.label(self._pixel_size)}"
+        text = getattr(ann, "text", "")
+        return f"{name}：{text}" if text else name
+
+    def _refresh_annotation_list(self) -> None:
+        """根据当前图的标注重画标注列表。"""
+        items = self.annotations.get(self.current_path, []) if self.current_path else []
+        self.ann_list.controls = [
+            ft.ListTile(
+                dense=True, title=ft.Text(self._describe(a), size=13),
+                trailing=ft.IconButton(ft.Icons.CLOSE, icon_size=16, tooltip="删除",
+                                       on_click=lambda e, i=i: self.page.run_task(
+                                           self._remove_annotation, i)),
+            )
+            for i, a in enumerate(items)
+        ]
+        if self.ann_list.page is not None:
+            self.ann_list.update()
+
+    async def _remove_annotation(self, index: int) -> None:
+        """
+        删除当前图的第 index 个标注并刷新预览。
+
+        Parameters
+        ----------
+        index : int
+            标注序号。
+        """
+        items = self.annotations.get(self.current_path, [])
+        if 0 <= index < len(items):
+            items.pop(index)
+        self._refresh_annotation_list()
+        await self._update_sem_preview()
+
+    async def _on_undo_annotation(self, e: ft.Event) -> None:
+        """
+        “撤销”按钮：取消正在点的第一个点，或删除最后一个标注。
+
+        Parameters
+        ----------
+        e : flet.Event
+            点击事件。
+        """
+        if self._pending_point is not None:
+            self._pending_point = None
+            self.ann_hint.value = TOOL_HINTS[self.ann_tool.value]
+            self.page.update()
+            return
+        items = self.annotations.get(self.current_path, [])
+        if items:
+            await self._remove_annotation(len(items) - 1)
+
+    async def _on_clear_annotations(self, e: ft.Event) -> None:
+        """
+        “清空本图标注”按钮。
+
+        Parameters
+        ----------
+        e : flet.Event
+            点击事件。
+        """
+        self._pending_point = None
+        self.annotations.pop(self.current_path, None)
+        self._refresh_annotation_list()
+        await self._update_sem_preview()
+
+    def _on_tool_change(self, e: ft.Event) -> None:
+        """
+        切换标注工具：更新提示和鼠标样式。
+
+        Parameters
+        ----------
+        e : flet.Event
+            选择事件。
+        """
+        self._pending_point = None
+        self.ann_hint.value = TOOL_HINTS[self.ann_tool.value]
+        if self._preview_png is not None and self._image_shape is not None:
+            self.sem_preview.content = self._preview_control()
+        self.page.update()
+
+    async def _on_preview_tap(self, e: ft.TapEvent) -> None:
+        """
+        在预览图上点击：按当前工具放置标注。
+
+        Parameters
+        ----------
+        e : flet.TapEvent
+            点击事件，local_position 是相对预览图左上角的显示坐标。
+        """
+        tool = self.ann_tool.value
+        if tool == "none" or self.current_path is None or e.local_position is None:
+            return
+        point = self.display_to_image(e.local_position.x, e.local_position.y)
+        try:
+            if tool != "text" and self._pending_point is None:
+                self.make_annotation(tool, point, point)        # 先检查输入是否有效
+                self._pending_point = point
+                self.ann_hint.value = (f"已选第一个点 ({point[0]:.0f}, {point[1]:.0f})，"
+                                       "再点第二个点。")
+                self.page.update()
+                return
+            first, self._pending_point = self._pending_point, None
+            ann = (self.make_annotation(tool, point) if tool == "text"
+                   else self.make_annotation(tool, first, point))
+        except ValueError as exc:
+            self.notify(str(exc), error=True)
+            return
+        self.annotations.setdefault(self.current_path, []).append(ann)
+        self.ann_hint.value = TOOL_HINTS[tool]
+        self._refresh_annotation_list()
+        await self._update_sem_preview()
+
+    def display_to_image(self, x: float, y: float) -> tuple[float, float]:
+        """
+        预览图上的显示坐标 → 图像像素坐标（并限制在图像范围内）。
+
+        Parameters
+        ----------
+        x : float
+            相对预览图左边的显示坐标。
+        y : float
+            相对预览图上边的显示坐标。
+
+        Returns
+        -------
+        tuple of float
+            图像像素坐标 (x, y)。
+        """
+        h, w = self._image_shape
+        return (min(max(x / self._display_scale, 0.0), w - 1.0),
+                min(max(y / self._display_scale, 0.0), h - 1.0))
+
     async def _update_sem_preview(self) -> None:
         """在后台读取当前图并生成预览，完成后显示。"""
         if self.sem_index is None:
@@ -530,19 +867,24 @@ class SemFigureApp:
         try:
             opts = self._bar_options()
             sem = await self._run(self._load_current)
-            png = await self._run(services.preview_scalebar, sem, 1400, **opts)
+            png = await self._run(services.preview_scalebar, sem, 1400, **opts,
+                                  annotations=self._annotations_for(self.current_path))
         except Exception as exc:  # noqa: BLE001 —— 任何错误都显示给用户
             name = self.sem_files[self.sem_index].name
             msg = str(exc)
             self.sem_info.value = msg if msg.startswith(name) else f"{name}：{msg}"
+            self._preview_png = None
             self.sem_preview.content = self._placeholder(
                 "无法预览。\n如果文件没有 SEM 元数据（读不到像素尺寸），"
                 "请在左边填写“手动像素尺寸”后点“更新预览”。")
         else:
             fov_w, fov_h = sem.field_of_view
             self.sem_info.value = (f"{sem!r}    视场 {fov_w * 1e6:.4g} × {fov_h * 1e6:.4g} µm")
-            self.sem_preview.content = ft.Image(src=png, fit=ft.BoxFit.CONTAIN,
-                                                gapless_playback=True)
+            self._preview_png = png
+            self._image_shape = sem.shape
+            self._pixel_size = sem.pixel_size
+            self.sem_preview.content = self._preview_control()
+            self._refresh_annotation_list()
         finally:
             self.sem_busy.visible = False
             self.page.update()
@@ -601,7 +943,8 @@ class SemFigureApp:
                 sem = await self._run(self._load, path)
                 out = await self._run(services.export_scalebar, sem,
                                       self._output_dir_for(path),
-                                      fmt=self.out_format.value, **opts)
+                                      fmt=self.out_format.value, **opts,
+                                      annotations=self._annotations_for(path))
                 done.append(out)
             except Exception as exc:  # noqa: BLE001
                 failed.append(f"{path.name}（{exc}）")

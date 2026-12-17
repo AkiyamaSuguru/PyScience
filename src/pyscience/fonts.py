@@ -28,8 +28,10 @@ from matplotlib import font_manager
 __all__ = [
     "DEFAULT_FONT",
     "FontFallbackWarning",
+    "CJK_FALLBACKS",
     "SERIF_FALLBACKS",
     "available_fonts",
+    "font_family_with_cjk",
     "font_exists",
     "resolve_font",
 ]
@@ -46,6 +48,23 @@ SERIF_FALLBACKS = (
     "Nimbus Roman",
     "FreeSerif",
     "DejaVu Serif",
+)
+
+#: 文字里有中文时，按顺序补上的中文字体（只用电脑上已安装的）。
+#: Times New Roman 没有中文字形，宋体类与它搭配最常见，所以排在前面。
+CJK_FALLBACKS = (
+    "SimSun",
+    "Songti SC",
+    "STSong",
+    "Noto Serif CJK SC",
+    "Source Han Serif SC",
+    "Microsoft YaHei",
+    "SimHei",
+    "PingFang SC",
+    "Hiragino Sans GB",
+    "Noto Sans CJK SC",
+    "Source Han Sans SC",
+    "WenQuanYi Micro Hei",
 )
 
 _FONT_FILE_SUFFIXES = {".ttf", ".otf", ".ttc"}
@@ -155,3 +174,28 @@ def resolve_font(font: str | Path | None, *, warn: bool = True) -> str | None:
             stacklevel=2,
         )
     return used
+
+
+def font_family_with_cjk(font: str | Path | None) -> list[str]:
+    """
+    字体列表：先用指定字体，缺字（如中文）时自动换用已安装的中文字体。
+
+    matplotlib（3.6 及以上）会对列表里的字体逐个字符回退，所以西文和数字仍用
+    指定的字体（如 Times New Roman），中文用宋体等。
+
+    Parameters
+    ----------
+    font : str or pathlib.Path or None
+        字体名或字体文件路径，含义同 resolve_font()；None 表示 matplotlib 默认字体。
+
+    Returns
+    -------
+    list of str
+        可直接传给 matplotlib 的 fontfamily 参数的字体名列表。
+    """
+    from matplotlib import rcParams
+
+    family = resolve_font(font)
+    first = [family] if family is not None else list(rcParams["font.family"])
+    cjk = [name for name in CJK_FALLBACKS if font_exists(name)]
+    return first + [name for name in cjk if name not in first]

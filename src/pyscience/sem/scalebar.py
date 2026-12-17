@@ -21,6 +21,7 @@ from matplotlib.figure import Figure
 from matplotlib_scalebar.scalebar import ScaleBar
 
 from pyscience.fonts import resolve_font
+from pyscience.sem.annotate import Annotation, draw_annotations
 
 __all__ = ["SEMImage", "to_meter"]
 
@@ -204,6 +205,28 @@ class SEMImage:
         """
         return to_meter(length, unit) / self.pixel_size
 
+    def measure(self, p1: tuple[float, float], p2: tuple[float, float],
+                unit: str = "um") -> float:
+        """
+        两点之间的实际距离，例如量涂层厚度、颗粒直径。
+
+        Parameters
+        ----------
+        p1 : tuple of float
+            第一个点 (x, y)，单位 px（x 为列、y 为行）。
+        p2 : tuple of float
+            第二个点 (x, y)，单位 px。
+        unit : str, optional
+            返回值的单位，默认 "um"。
+
+        Returns
+        -------
+        float
+            两点间的实际距离，单位为 unit。
+        """
+        dist_px = float(np.hypot(p2[0] - p1[0], p2[1] - p1[1]))
+        return dist_px * self.pixel_size / to_meter(1, unit)
+
     def __repr__(self) -> str:
         """
         简短描述：文件名、尺寸和像素尺寸。
@@ -308,7 +331,7 @@ class SEMImage:
                      units: str = "um", *, fontsize: float = 14,
                      color: str = "white", location: str = "lower right",
                      box: bool = False, font: str | Path | None = None,
-                     **kwargs) -> ScaleBar:
+                     scale_loc: str = "top", **kwargs) -> ScaleBar:
         """
         在已有的 ax 上加标尺（ax 里显示的必须是这张图，且没有缩放过数组）。
 
@@ -332,8 +355,11 @@ class SEMImage:
             标尺文字字体，可以是字体名（如 "Times New Roman"）或字体文件路径；
             None 使用 matplotlib 默认字体，默认 None。找不到时按
             pyscience.fonts.resolve_font() 的规则回退并发出警告。
+        scale_loc : str, optional
+            标尺文字相对标尺的位置："top"（上方）、"bottom"（下方）、
+            "left"、"right"，默认 "top"。
         **kwargs
-            其他参数原样传给 ScaleBar，如 width_fraction、scale_loc。
+            其他参数原样传给 ScaleBar，如 width_fraction、length_fraction。
 
         Returns
         -------
@@ -342,6 +368,7 @@ class SEMImage:
         """
         opts: dict = dict(color=color, location=location,
                           box_color="black", box_alpha=0.5 if box else 0,
+                          scale_loc=scale_loc,
                           font_properties={"size": fontsize})
         family = resolve_font(font)
         if family is not None:
@@ -387,6 +414,7 @@ class SEMImage:
              dpi: int = 300, vmin: float | None = None,
              vmax: float | None = None,
              stretch: bool | tuple[float, float] = False,
+             annotations: list[Annotation] | None = None,
              **bar_kwargs) -> Figure:
         """
         画一张"画布像素 = 图像像素"的图（无白边），并加标尺。
@@ -405,6 +433,10 @@ class SEMImage:
             手动指定灰度上限；None 时由 display_range(stretch) 自动计算。
         stretch : bool or tuple of float, optional
             False 保持原始灰度（默认）；True 或 (低, 高) 百分位数拉伸对比度。
+        annotations : list of Annotation or None, optional
+            要画的标注（箭头、文字、圆圈、方框、测量线，见 pyscience.sem.annotate），
+            坐标为本图（裁剪后）的像素坐标；默认 None。标注没有指定字体时
+            使用标尺的 font。
         **bar_kwargs
             传给 add_scalebar() 的参数，如 fontsize、font、color、box。
 
@@ -423,6 +455,8 @@ class SEMImage:
         ax.imshow(self.data, cmap="gray", interpolation="none",
                   vmin=vmin, vmax=vmax)
         ax.set_axis_off()
+        draw_annotations(ax, annotations, pixel_size=self.pixel_size,
+                         font=bar_kwargs.get("font"))
         self.add_scalebar(ax, length, units, **bar_kwargs)
         return fig
 
@@ -444,7 +478,8 @@ class SEMImage:
         dpi : int, optional
             分辨率，必须和 plot() 里的一致，默认 300。
         **plot_kwargs
-            传给 plot() 的其他参数，如 stretch、fontsize、font、color、box。
+            传给 plot() 的其他参数，如 stretch、annotations、fontsize、font、
+            color、box、scale_loc。
 
         Returns
         -------

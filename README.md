@@ -13,6 +13,7 @@ its own subpackage, so new tools can be added without touching the existing ones
 | 子包 | 工具 | 说明 |
 | --- | --- | --- |
 | `pyscience.sem` | `SEMImage` | 读取 Zeiss / FEI(Thermo) SEM 的 TIFF，自动读像素尺寸、裁掉底部信息栏、加标尺，1:1 导出 |
+| `pyscience.sem` | 标注 `Arrow`、`Text`、`Circle`、`Rectangle`、`Measure` | 在 SEM 图上画箭头、文字、圆圈、方框和带实际长度的测量线 |
 | `pyscience.sem` | `combine_images` | 把多张图拼成带 (a)(b)(c) 编号的组图，每行等高、不变形 |
 | `pyscience.apps.sem_figure` | **SEM 标尺与组图**（图形界面） | 上面两个工具的 Flet 桌面程序，可打包成 Windows exe |
 
@@ -43,6 +44,18 @@ sem = SEMImage.from_tiff("demo_200x.tif")   # 读取 + 自动裁掉信息栏
 print(sem)                                  # SEMImage(demo_200x.tif, 1024×690 px, 520.9 nm/px)
 fig = sem.plot(length=50)                   # 画图（marimo 里放在 cell 最后一行即可显示）
 sem.save("out.png", length=50)              # 1:1 导出：输出像素数 = 原图像素数
+```
+
+标尺文字默认在比例尺上方，`scale_loc="bottom"` 放到下方。加标注（坐标单位是图像像素）：
+
+```python
+from pyscience.sem import Arrow, Measure
+
+sem.save("out.png", length=50, annotations=[
+    Arrow((300, 150), (420, 260), "裂纹"),     # 箭尾 → 箭头，文字写在箭尾
+    Measure((100, 700), (600, 700)),           # 自动标出实际长度，如 26.0 µm
+])
+sem.measure((100, 700), (600, 700))            # 两点间实际距离，单位 µm
 ```
 
 没有元数据的图，可以自己给出像素尺寸：
@@ -76,7 +89,7 @@ uv run --extra gui pyscience-sem
 uv run --extra gui python -m pyscience.apps.sem_figure
 ```
 
-- **SEM 标尺**页：批量添加 SEM 图 → 调整标尺长度、单位、字号、字体、颜色、位置 → 预览 → 导出当前或全部导出（1:1 像素）；
+- **SEM 标尺**页：批量添加 SEM 图 → 调整标尺长度、单位、字号、字体、颜色、位置、文字在上 / 下 → 在预览图上点选添加标注（箭头、文字、圆圈、方框、测量线）→ 预览 → 导出当前或全部导出（1:1 像素）；
   导出的图可以自动加入组图列表。
 - **组图**页：调整顺序、每行张数、总宽度、间距、编号及其字体 → 预览 → 保存为 TIFF / PNG / PDF。
 
@@ -90,7 +103,8 @@ PyScience/
 ├── src/pyscience/
 │   ├── fonts.py             # 绘图字体查找与回退（各工具共用）
 │   ├── sem/                 # SEM 图像工具（库）
-│   │   ├── scalebar.py      # SEMImage：读取、裁剪、标尺、导出
+│   │   ├── scalebar.py      # SEMImage：读取、裁剪、标尺、测量、导出
+│   │   ├── annotate.py      # 标注：箭头、文字、圆圈、方框、测量线
 │   │   └── combine.py       # combine_images：组图
 │   └── apps/                # 图形界面程序（可选依赖 flet）
 │       └── sem_figure/      # SEM 标尺与组图
