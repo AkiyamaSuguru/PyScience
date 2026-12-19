@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.2
+
+- App: a "使用须知" (disclaimer) dialog opens at startup. It says PyScience is open-source
+  software under the GPL-3.0, comes with no warranty, and that you should check pixel sizes,
+  scale bars and measurements yourself. Tick "启动时不再显示" to stop it opening at startup;
+  the choice is saved in `settings.json` in your user folder (Windows: `%APPDATA%\PyScience`).
+  The 使用须知 button at the top right of the window opens it again at any time.
+- README: a disclaimer section in Chinese and English.
+
 ## 0.1.1
 
 Look and feel of the app; no new tools.

@@ -2,6 +2,8 @@
 """
 SEM 标尺与组图 —— Flet 图形界面。
 
+启动时弹出使用须知（免责声明），可以勾选“启动时不再显示”。
+
 两个标签页：
 - SEM 标尺：批量读取 SEM 图，自动裁掉信息栏，加标尺，预览并 1:1 导出；
 - 组图：把多张图拼成带 (a)(b)(c) 编号的组图，预览并保存。
@@ -24,12 +26,23 @@ import flet as ft
 import flet.canvas as cv
 
 from pyscience import __version__, fonts
-from pyscience.apps.sem_figure import services, widgets
+from pyscience.apps.sem_figure import services, settings, widgets
 from pyscience.sem import annotate
 
 __all__ = ["SemFigureApp", "main", "run"]
 
 APP_TITLE = "PyScience · SEM 标尺与组图"
+
+#: 免责声明的标题和正文（启动时弹出，也可以点标题栏右边的“使用须知”再看）。
+DISCLAIMER_TITLE = "使用须知"
+DISCLAIMER_PARAGRAPHS = (
+    "PyScience 是开源软件，按 GNU 通用公共许可证第 3 版（GPL-3.0）发布，"
+    "源代码公开在 GitHub 上，任何人都可以查看和修改。",
+    "本软件按“原样”提供，不附带任何明示或暗示的保证，包括但不限于适销性和"
+    "特定用途适用性的保证。作者不对使用本软件产生的任何结果或损失负责。",
+    "像素尺寸、标尺长度、测量值和导出的图片都可能因为元数据读取错误、手动输入错误"
+    "或程序缺陷而不准确。用于论文、报告等正式场合之前，请务必自行检查结果的正确性。",
+)
 
 UNIT_OPTIONS = [("nm", "nm"), ("um", "µm"), ("mm", "mm")]
 LOCATION_OPTIONS = [
@@ -298,6 +311,54 @@ class SemFigureApp:
             bgcolor=ft.Colors.ERROR_CONTAINER if error else None,
             duration=ft.Duration(seconds=5 if error else 3),
         ))
+
+    def show_disclaimer(self, startup: bool = False) -> ft.AlertDialog:
+        """
+        弹出免责声明（使用须知）。
+
+        对话框是模态的，必须点“我已了解”才能关闭。勾选“启动时不再显示”后，
+        以后打开程序就不会自动弹出，但随时可以点标题栏右边的“使用须知”再看。
+
+        Parameters
+        ----------
+        startup : bool, optional
+            是否是程序启动时自动弹出，默认 False（用户手动点开）。
+            只影响按钮文字：启动时是“我已了解，开始使用”，手动点开时是“我已了解”。
+
+        Returns
+        -------
+        flet.AlertDialog
+            弹出的对话框（主要给测试用）。
+        """
+        dont_show = ft.Checkbox(label="启动时不再显示", value=settings.disclaimer_hidden())
+
+        def close(_e: Any = None) -> None:
+            if not settings.set_disclaimer_hidden(bool(dont_show.value)):
+                self.notify("没能保存“启动时不再显示”的设置，下次启动还会弹出", error=True)
+            self.page.pop_dialog()
+
+        dialog = ft.AlertDialog(
+            modal=True,
+            icon=ft.Icon(ft.Icons.WARNING_AMBER_ROUNDED, color=ft.Colors.TERTIARY, size=32),
+            title=ft.Text(DISCLAIMER_TITLE),
+            content=ft.Container(
+                width=480,
+                content=ft.Column(
+                    tight=True, spacing=12,
+                    controls=[ft.Text(p, size=14) for p in DISCLAIMER_PARAGRAPHS]
+                    + [ft.Text(f"PyScience v{__version__}  ·  GPL-3.0", size=12,
+                               color=ft.Colors.ON_SURFACE_VARIANT),
+                       dont_show],
+                ),
+            ),
+            actions=[
+                ft.FilledButton(content="我已了解，开始使用" if startup else "我已了解",
+                                on_click=close),
+            ],
+            actions_alignment=ft.MainAxisAlignment.END,
+        )
+        self.page.show_dialog(dialog)
+        return dialog
 
     async def _run(self, func: Callable[..., Any], *args: Any, **kwargs: Any) -> Any:
         """
@@ -1578,8 +1639,12 @@ class SemFigureApp:
                     ft.Text(f"v{__version__}", size=11, color=ft.Colors.ON_SECONDARY_CONTAINER),
                     bgcolor=ft.Colors.SECONDARY_CONTAINER, border_radius=10,
                     padding=ft.Padding.symmetric(horizontal=8, vertical=2)),
+                ft.Container(expand=True),
+                ft.TextButton(content="使用须知", icon=ft.Icons.INFO_OUTLINE,
+                              tooltip="查看免责声明",
+                              on_click=lambda _e: self.show_disclaimer()),
             ], spacing=10, vertical_alignment=ft.CrossAxisAlignment.CENTER),
-            padding=ft.Padding.only(left=20, right=20, top=12, bottom=4),
+            padding=ft.Padding.only(left=20, right=12, top=12, bottom=4),
         )
         return ft.Tabs(
             length=2, expand=True,
@@ -1619,6 +1684,8 @@ def main(page: ft.Page) -> None:
     page.data = app                       # 保持引用，避免 FilePicker 被回收
     page.on_keyboard_event = app.on_keyboard    # Esc 取消第一个点，Ctrl+Z 撤销
     page.add(app.view())
+    if not settings.disclaimer_hidden():
+        app.show_disclaimer(startup=True)  # 启动时提醒：开源软件、不做保证、请自行核对结果
 
 
 def run() -> None:

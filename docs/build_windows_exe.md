@@ -15,8 +15,8 @@
 **发版本时自动附到 Release：**
 
 ```bash
-git tag v0.1.1
-git push origin v0.1.1
+git tag v0.1.2
+git push origin v0.1.2
 ```
 
 推送 `v` 开头的标签后会自动打包，并把 exe 附到同名 Release 上，别人可以直接在 Releases 页面下载。

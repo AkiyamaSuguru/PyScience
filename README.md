@@ -93,6 +93,10 @@ uv run --extra gui python -m pyscience.apps.sem_figure
   导出的图可以自动加入组图列表。
 - **组图**页：调整顺序、每行张数、总宽度、间距、编号及其字体 → 预览 → 保存为 TIFF / PNG / PDF。
 
+程序启动时会弹出“使用须知”（即下面的免责声明），勾选“启动时不再显示”后不再自动弹出，
+随时可以点标题栏右边的 **使用须知** 再看。这个选择保存在用户目录的 `settings.json` 里
+（Windows：`%APPDATA%\PyScience`）。
+
 Windows 用户可以直接下载打包好的 `PyScience-SEM.exe`（见仓库的 Releases 或 Actions 页面），
 自己打包的步骤见 [docs/build_windows_exe.md](docs/build_windows_exe.md)。
 
@@ -110,6 +114,7 @@ PyScience/
 │       └── sem_figure/      # SEM 标尺与组图
 │           ├── services.py  # 计算层：读图、预览、导出（不依赖 Flet，可单独测试）
 │           ├── widgets.py   # 界面小部件：滑块、取色、工具按钮、标注草图
+│           ├── settings.py  # 本地设置（如“启动时不再显示使用须知”）
 │           └── app.py       # Flet 界面
 ├── tests/                   # pytest 测试（用合成的 SEM TIFF，不需要真实数据）
 ├── examples/                # marimo 示例笔记本
@@ -125,6 +130,22 @@ uv sync --extra gui
 uv run pytest
 uv run ruff check .
 ```
+
+## 免责声明
+
+PyScience 是开源软件，按 GNU 通用公共许可证第 3 版（GPL-3.0）发布。本软件按“原样”提供，
+不附带任何明示或暗示的保证，包括但不限于适销性和特定用途适用性的保证；作者不对使用本软件
+产生的任何结果或损失负责。
+
+像素尺寸、标尺长度、测量值和导出的图片都可能因为元数据读取错误、手动输入错误或程序缺陷而
+不准确。用于论文、报告等正式场合之前，请务必自行检查结果的正确性。
+
+*PyScience is open-source software released under the GPL-3.0. It is provided "as is",
+without warranty of any kind, express or implied, including but not limited to the
+warranties of merchantability and fitness for a particular purpose. Pixel sizes, scale
+bars, measurements and exported images may be wrong because of metadata errors, manual
+input errors or bugs. Please check your results yourself before using them in papers,
+reports or other formal work.*
 
 ## 许可证
 

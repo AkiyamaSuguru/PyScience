@@ -188,3 +188,49 @@ def test_overlay_shapes_each_tool(tool):
     if tool != "text":
         assert len(drag) > len(hover)
     assert widgets.overlay_shapes(tool, None, None, "#FFEB3B", 2, "", "") == []
+
+
+class _DialogPage:
+    """记录弹出和关闭对话框的假页面。"""
+
+    def __init__(self) -> None:
+        self.dialogs: list = []
+        self.popped = 0
+
+    def show_dialog(self, dialog) -> None:
+        self.dialogs.append(dialog)
+
+    def pop_dialog(self) -> None:
+        self.popped += 1
+
+
+def test_disclaimer_dialog_remembers_choice(tmp_path, monkeypatch):
+    monkeypatch.setenv("PYSCIENCE_CONFIG_DIR", str(tmp_path / "cfg"))
+    page = _DialogPage()
+    ui = appmod.SemFigureApp(page)
+    dialog = ui.show_disclaimer(startup=True)
+    assert page.dialogs == [dialog]
+    assert dialog.modal is True
+    *paragraphs, checkbox = dialog.content.content.controls
+    text = " ".join(c.value for c in paragraphs)
+    assert "GPL-3.0" in text and "不附带任何" in text and "自行检查" in text
+    assert isinstance(checkbox, ft.Checkbox)
+    (button,) = dialog.actions
+    assert checkbox.value is False
+    assert button.content == "我已了解，开始使用"
+
+    checkbox.value = True
+    button.on_click(None)
+    assert page.popped == 1
+    assert appmod.settings.disclaimer_hidden() is True
+
+    again = ui.show_disclaimer()                    # 从“使用须知”按钮手动打开
+    assert again.content.content.controls[-1].value is True
+    assert again.actions[0].content == "我已了解"
+
+
+def test_header_has_disclaimer_button():
+    ui = appmod.SemFigureApp(_DummyPage())
+    header = ui.view().content.controls[0]
+    buttons = [c for c in header.content.controls if isinstance(c, ft.TextButton)]
+    assert [b.content for b in buttons] == ["使用须知"]
