@@ -8,7 +8,9 @@ pyscience_xr_data —— PyScience · xarray 系列的示例数据
 - ``make_temps_numpy`` / ``make_temps``：4 个城市 1 月份的逐小时气温，
   city(4) × day(31) × hour(24)，单位 °C；
 - ``make_weather``：4 个城市 2026 年全年的逐小时天气（气温、相对湿度、降水量），
-  time(8760) × city(4) 的 xarray.Dataset（第 2 集起使用）。
+  time(8760) × city(4) 的 xarray.Dataset（第 2 集起使用）；
+- ``make_scores_long``：两个班 10 名学生 3 门课 3 次考试的成绩长表（pandas.DataFrame），
+  有几条缺考记录（第 5 集起使用）。
 
 后续各集用到的学生成绩等数据会陆续加进本文件。
 
@@ -19,7 +21,14 @@ pyscience_xr_data —— PyScience · xarray 系列的示例数据
 
 import numpy as np
 
-__all__ = ["CITIES", "CITY_INFO", "make_temps_numpy", "make_temps", "make_weather"]
+__all__ = [
+    "CITIES",
+    "CITY_INFO",
+    "make_temps_numpy",
+    "make_temps",
+    "make_weather",
+    "make_scores_long",
+]
 
 #: 示例数据的默认随机种子
 SEED = 2026
@@ -234,3 +243,46 @@ def make_weather(seed=SEED, dirty=False):
         },
         attrs={"title": "4 个城市 2026 年逐小时天气（模拟）", "note": "PyScience 模拟数据"},
     )
+
+
+#: 成绩数据用到的学生和科目：A 班、B 班各 5 人；科目和学分都是虚构的示意
+STUDENTS = ["A01", "A02", "A03", "A04", "A05", "B01", "B02", "B03", "B04", "B05"]
+SUBJECTS = {"Chinese": 4, "Math": 5, "English": 3}
+#: 缺考记录：(学生, 科目, 第几次考试)
+ABSENT = [("A03", "Math", 2), ("B02", "Chinese", 3), ("B02", "Math", 3), ("B02", "English", 3)]
+
+
+def make_scores_long(seed=SEED):
+    """
+    生成两个班级的考试成绩“长表”：一行是一个学生一门课一次考试的分数。
+
+    A 班、B 班各 5 名学生，3 门课（Chinese、Math、English），3 次考试。每个学生有一个
+    基础水平，加上科目难度和每次考试的随机波动，取整后限制在 0 到 100 分之间。
+    缺考的记录（见 ``ABSENT``）直接不出现在表里，所以一共 10 × 3 × 3 − 4 = 86 行。
+    所有分数都是虚构的示意。
+
+    Parameters
+    ----------
+    seed : int, optional
+        随机种子，默认 2026。种子相同，生成的数据完全相同。
+
+    Returns
+    -------
+    pandas.DataFrame
+        86 行，列依次是 student（学号）、class_name（班级，"A" 或 "B"）、
+        subject（科目）、exam（第几次考试，1 到 3）、score（分数，整数）。
+    """
+    import pandas as pd
+
+    rng = np.random.default_rng(seed + 5)
+    level = rng.normal(76.0, 8.0, len(STUDENTS))  # 每个学生的基础水平
+    offset = {"Chinese": 2.0, "Math": -3.0, "English": 0.0}  # 科目难度
+    rows = []
+    for i, stu in enumerate(STUDENTS):
+        for sub in SUBJECTS:
+            for exam in (1, 2, 3):
+                score = level[i] + offset[sub] + rng.normal(0.0, 6.0)
+                if (stu, sub, exam) in ABSENT:
+                    continue
+                rows.append((stu, stu[0], sub, exam, int(np.clip(round(score), 0, 100))))
+    return pd.DataFrame(rows, columns=["student", "class_name", "subject", "exam", "score"])

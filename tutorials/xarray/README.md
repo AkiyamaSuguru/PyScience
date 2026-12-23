@@ -18,6 +18,7 @@ uv run --with xarray python ep01_why_xarray.py
 uv run --with xarray --with matplotlib python ep02_design_philosophy.py
 uv run --with xarray python ep03_dataarray_anatomy.py
 uv run --with xarray python ep04_dataset.py
+uv run --with xarray python ep05_numpy_pandas.py
 ```
 
 或者在已经装好 xarray 的环境里直接 `python ep01_why_xarray.py`。
@@ -31,6 +32,7 @@ uv run --with xarray python ep04_dataset.py
 | 第 2 集 | 设计哲学初见：名字、标签、元数据、按名操作 | [`ep02_design_philosophy.py`](ep02_design_philosophy.py) |
 | 第 3 集 | DataArray 解剖：数据、维度、坐标与属性 | [`ep03_dataarray_anatomy.py`](ep03_dataarray_anatomy.py) |
 | 第 4 集 | Dataset：共享坐标的变量容器 | [`ep04_dataset.py`](ep04_dataset.py) |
+| 第 5 集 | 与 NumPy、pandas 互通 | [`ep05_numpy_pandas.py`](ep05_numpy_pandas.py) |
 
 ## 示例数据
 
@@ -38,6 +40,7 @@ uv run --with xarray python ep04_dataset.py
 | --- | --- |
 | `make_temps_numpy()` | 4 个城市 1 月份逐小时气温的裸数组版本：气温 (4, 31, 24) 和 city、day、hour 三个坐标数组 |
 | `make_temps()` | 同一份数据的 `xarray.DataArray` 版本，带维度名、坐标、单位和属性 |
+| `make_scores_long()` | 两个班 10 名学生 3 门课 3 次考试的成绩长表（pandas.DataFrame，86 行），有 4 条缺考记录直接不出现在表里 |
 | `make_weather()` | 4 个城市 2026 年全年逐小时天气的 `xarray.Dataset`：气温、相对湿度、降水量，time(8760) × city(4)，带纬度、海拔、季节坐标；`dirty=True` 时加入少量缺失值和错误读数，用来练习清洗 |
 
-后续各集用到的学生成绩等数据会陆续加入 `pyscience_xr_data.py`。
+后续各集用到的其他数据会陆续加入 `pyscience_xr_data.py`。
