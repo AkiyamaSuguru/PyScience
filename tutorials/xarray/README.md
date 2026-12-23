@@ -16,6 +16,7 @@ xarray 系列是 PyScience 的子系列视频教程：从 NumPy、pandas 出发�
 cd tutorials/xarray
 uv run --with xarray python ep01_why_xarray.py
 uv run --with xarray --with matplotlib python ep02_design_philosophy.py
+uv run --with xarray python ep03_dataarray_anatomy.py
 ```
 
 或者在已经装好 xarray 的环境里直接 `python ep01_why_xarray.py`。
@@ -27,6 +28,7 @@ uv run --with xarray --with matplotlib python ep02_design_philosophy.py
 | --- | --- | --- |
 | 第 1 集 | 裸数组的烦恼：为什么需要 xarray | [`ep01_why_xarray.py`](ep01_why_xarray.py) |
 | 第 2 集 | 设计哲学初见：名字、标签、元数据、按名操作 | [`ep02_design_philosophy.py`](ep02_design_philosophy.py) |
+| 第 3 集 | DataArray 解剖：数据、维度、坐标与属性 | [`ep03_dataarray_anatomy.py`](ep03_dataarray_anatomy.py) |
 
 ## 示例数据
 
