@@ -2,8 +2,9 @@
 """
 PyScience · xarray 系列 第 1 集：裸数组的烦恼 —— 为什么需要 xarray
 
-每一部分都先用一个能整个看清的小数组（2 × 3 × 4，数值就是 0 到 23）演示，
-再把同样的代码用在虚拟拉曼面扫描（30 × 20 × 800）上。
+数据是简单的气温：城市 × 日期 × 时刻。
+每一部分都先用一个能整个看清的小数组（2 个城市 × 3 天 × 4 个时刻，数值就是 0 到 23）演示，
+再把同样的代码用在 4 个城市 × 31 天 × 24 小时的气温上。
 对比同一个问题在 NumPy 数组、pandas 长表和 xarray.DataArray 里的答案：
 “axis=1 到底是什么？”
 
@@ -20,7 +21,7 @@ PyScience · xarray 系列 第 1 集：裸数组的烦恼 —— 为什么需要
 import numpy as np
 import pandas as pd
 import xarray as xr
-from pyscience_xr_data import make_raman_map, make_raman_numpy
+from pyscience_xr_data import make_temps, make_temps_numpy
 
 
 def section(title):
@@ -43,146 +44,117 @@ def section(title):
 section("1. NumPy · 小数组")
 # np.arange(24)：生成 0, 1, ..., 23 这 24 个整数（一维）
 # .reshape(2, 3, 4)：不改数值，只把它们重新排成 2 块、每块 3 行 4 列
+# 把它想成“气温”：2 个城市 × 3 天 × 4 个时刻（0、6、12、18 点）
 small = np.arange(24).reshape(2, 3, 4)
 print(small)
-print("small.shape:", small.shape)  # 约定：轴 0 = x，轴 1 = y，轴 2 = 波数（只记在脑子里）
+print("small.shape:", small.shape)  # 约定：轴 0 = 城市，轴 1 = 日期，轴 2 = 时刻（只记在脑子里）
 
 # .mean(axis=k)：沿第 k 号轴求平均，这个轴就消失了
-print("small.mean(axis=1)  # 沿 y 平均（正确）")
+print("small.mean(axis=1)  # 把 3 天平均（正确）")
 print(small.mean(axis=1))
-print("small.mean(axis=0)  # 手滑写成 0：其实是沿 x 平均")
+print("small.mean(axis=0)  # 手滑写成 0：其实是把两个城市平均")
 print(small.mean(axis=0))
 
-# 按波数取一张图：先把物理量换算成下标
-wn_small = np.array([1000, 1200, 1400, 1600])
-dist = np.abs(wn_small - 1400)  # 每个波数离 1400 有多远
-k = int(np.argmin(dist))  # 最小值所在的下标
-print("dist:", dist, " k:", k)
-print("small[:, :, k]:")
-print(small[:, :, k])  # 冒号 = 这一轴全要，k = 这一轴只要第 k 个
+# 取 12 点的气温：先查出 12 点在第几个位置
+hours_s = np.array([0, 6, 12, 18])
+k = hours_s.tolist().index(12)  # tolist：变成 Python 列表；index：查某个值在第几个
+print("k:", k)
+print("small[:, :, k]  # 冒号 = 这一轴全要")
+print(small[:, :, k])
 
-# 换一个软件导出，轴顺序变成 (y, x, 波数)
-# .transpose(1, 0, 2)：新的第 0、1、2 号轴分别是原来的第 1、0、2 号轴
-small_yx = small.transpose(1, 0, 2)
-print("small_yx.shape:", small_yx.shape)
-again = small_yx.mean(axis=1)  # 同一行代码，现在却是沿 x 平均
-# np.allclose(a, b)：两个数组每个元素都（几乎）相等时返回 True
-print("np.allclose(again, small.mean(axis=0)):", np.allclose(again, small.mean(axis=0)))
+# 换一个软件导出，轴的顺序变成 (日期, 城市, 时刻)
+# transpose(1, 0, 2)：新的第 0、1、2 号轴 = 原来的第 1、0、2 号轴
+small_dc = small.transpose(1, 0, 2)
+print("small_dc.shape:", small_dc.shape)
+# 还用原来那行 mean(axis=1)：现在 1 号轴是城市，结果等于“手滑”的那个
+print("np.allclose(small_dc.mean(axis=1), small.mean(axis=0)):",
+      np.allclose(small_dc.mean(axis=1), small.mean(axis=0)))
 
-# %% 2. NumPy：虚拟拉曼面扫描
-section("2. NumPy · 拉曼面扫描")
-data, x, y, wn = make_raman_numpy()
-print("data.shape:", data.shape)  # (30, 20, 800)：三个数字，没有名字
-print("x:", x[:3], "...", "y:", y[:3], "...", "wn:", wn[:3], "...")  # 坐标只能另外存
+# %% 2. NumPy：4 个城市 × 31 天 × 24 小时
+section("2. NumPy · 4 个城市 1 月的逐小时气温")
+temps, city, day, hour = make_temps_numpy()
+print("temps.shape:", temps.shape)  # 三个数字，没有名字
+print("city:", city)
+print("temps.mean(axis=1).shape:", temps.mean(axis=1).shape)  # 把 31 天平均（正确）
+print("temps.mean(axis=0).shape:", temps.mean(axis=0).shape)  # 写错也不报错
+j = city.tolist().index("Shanghai")  # 上海在第几个
+print("j:", j, " temps[j].shape:", temps[j].shape)
+temps_dc = temps.transpose(1, 0, 2)  # (日期, 城市, 时刻)
+print("np.allclose(temps_dc.mean(axis=1), temps.mean(axis=0)):",
+      np.allclose(temps_dc.mean(axis=1), temps.mean(axis=0)))
 
-col_mean = data.mean(axis=1)  # 正确：沿 y 平均
-col_typo = data.mean(axis=0)  # 手滑写成 0
-print("axis=1 ->", col_mean.shape, "   axis=0 ->", col_typo.shape)  # 两个都不报错
-
-k = int(np.argmin(np.abs(wn - 1580)))
-g_map = data[:, :, k]
-print("k =", k, " wn[k] =", wn[k], " g_map.shape:", g_map.shape)
-
-data_yx = data.transpose(1, 0, 2)
-col_mean_again = data_yx.mean(axis=1)
-print("data_yx.shape:", data_yx.shape, "  axis=1 ->", col_mean_again.shape)
-print("和“写错的”结果相同吗？", np.allclose(col_mean_again, col_typo))
-
-# %% 3. pandas：小数组的长表
+# %% 3. pandas：小数组
 section("3. pandas · 小数组")
-x_s = np.array([0, 1])
-y_s = np.array([0, 1, 2])
-# np.meshgrid(..., indexing="ij")：给数组里的每个数配上它的 x、y、波数坐标，
-# 得到三个和 small 形状相同的坐标数组
-X, Y, W = np.meshgrid(x_s, y_s, wn_small, indexing="ij")
-print("X.shape:", X.shape)
-# .ravel()：把三维数组按顺序摊平成一维；pd.DataFrame：每个一维数组成为一列
-df_s = pd.DataFrame(
-    {"x": X.ravel(), "y": Y.ravel(), "wavenumber": W.ravel(), "intensity": small.ravel()}
-)
+city_s = np.array(["Beijing", "Shanghai"])
+day_s = np.array([1, 2, 3])
+# np.meshgrid：给每个数据点配上它的城市、日期、时刻；indexing="ij" 让轴的顺序和 small 一样
+C, D, H = np.meshgrid(city_s, day_s, hours_s, indexing="ij")
+# .ravel()：按顺序摊平成一维；pd.DataFrame：把几个一维数组拼成一张表
+df_s = pd.DataFrame({"city": C.ravel(), "day": D.ravel(),
+                     "hour": H.ravel(), "temp": small.ravel()})
 print("df_s.shape:", df_s.shape)
 print(df_s.head(6))
-
-# groupby：把 x 和 wavenumber 都相同的行分成一组（每组 3 行，对应 3 个 y）
-# ["intensity"].mean()：每组的强度求平均
-grouped = df_s.groupby(["x", "wavenumber"])["intensity"].mean()
-print("分组平均（两层索引）：")
+# groupby：把城市和时刻都相同的行分到一组（每组 3 行 = 3 天），再求 temp 的平均
+grouped = df_s.groupby(["city", "hour"])["temp"].mean()
 print(grouped.head(4))
-# .unstack("wavenumber")：把 wavenumber 这一层索引“立起来”变成列
-print(grouped.unstack("wavenumber"))
+# unstack("hour")：把 hour 这一层索引“立起来”变成列
+print(grouped.unstack("hour"))
 
-# %% 4. pandas：拉曼面扫描的长表
-section("4. pandas · 拉曼面扫描")
-X, Y, W = np.meshgrid(x, y, wn, indexing="ij")
-df = pd.DataFrame(
-    {"x": X.ravel(), "y": Y.ravel(), "wavenumber": W.ravel(), "intensity": data.ravel()}
-)
+# %% 4. pandas：真实大小
+section("4. pandas · 4 个城市 1 月的逐小时气温")
+C, D, H = np.meshgrid(city, day, hour, indexing="ij")
+df = pd.DataFrame({"city": C.ravel(), "day": D.ravel(),
+                   "hour": H.ravel(), "temp": temps.ravel()})
 print("df.shape:", df.shape)
-col_mean_pd = df.groupby(["x", "wavenumber"])["intensity"].mean().unstack("wavenumber")
-print("col_mean_pd.shape:", col_mean_pd.shape)
-print("和 NumPy 正确结果一致吗？", np.allclose(col_mean_pd.to_numpy(), col_mean))
-
-# memory_usage(deep=True).sum()：整个表占用的字节数
-df_mb = df.memory_usage(deep=True).sum() / 1e6
-print(f"ndarray: {data.nbytes / 1e6:.2f} MB   长表: {df_mb:.2f} MB")
-
-# 回到三维：sort_values 排序 → 取强度列 → to_numpy 得到数组 → reshape 成三维
-back = df.sort_values(["x", "y", "wavenumber"])["intensity"].to_numpy().reshape(30, 20, 800)
-print("排序 + reshape 回到三维：", back.shape, np.array_equal(back, data))
-
-# pivot_table：行用 (x, y) 组合，列用波数，把三维压扁成二维的宽表
-wide = df.pivot_table(index=["x", "y"], columns="wavenumber", values="intensity")
-print("宽表 shape:", wide.shape)
+mem_np = temps.nbytes / 1e3
+mem_df = df.memory_usage(deep=True).sum() / 1e3  # deep=True：把字符串真正占的内存也算上
+print(f"数组 {mem_np:.1f} kB，长表 {mem_df:.1f} kB，约 {mem_df / mem_np:.0f} 倍")
+back = (df.sort_values(["city", "day", "hour"])["temp"]
+        .to_numpy().reshape(4, 31, 24))
+print("排序后变回数组，和原来顺序一样吗？", np.array_equal(back, temps))
+# 注意：sort_values 按字母排城市，Beijing、Guangzhou、Harbin、Shanghai，和原来的顺序不同
+wide = df.pivot_table(index=["city", "day"], columns="hour", values="temp")
+print("宽表 wide.shape:", wide.shape)
 
 # %% 5. xarray：小数组
 section("5. xarray · 小数组")
-# xr.DataArray：把数组、维度名字、坐标放在一起
+# xr.DataArray：带标签的数组 = 数据 + 维度名 + 坐标
 da = xr.DataArray(
     small,
-    dims=("x", "y", "wavenumber"),  # 按轴的顺序给每个轴起名字
-    coords={"x": x_s, "y": y_s, "wavenumber": wn_small},  # 每个维度的坐标值
-    name="intensity",
+    dims=("city", "day", "hour"),
+    coords={"city": city_s, "day": day_s, "hour": hours_s},
+    name="temp",
 )
 print(da)
-
-print("da.mean('y'):")  # 直接说“沿 y 平均”
-print(da.mean("y"))
-
+print(da.mean("day"))  # 括号里直接写维度名
 try:
-    da.mean("z")  # 没有叫 z 的维度
+    da.mean("days")  # 名字写错
 except ValueError as err:
     print("ValueError:", err)
+da_dc = da.transpose("day", "city", "hour")  # 用名字写新顺序
+xr.testing.assert_allclose(da_dc.mean("day"), da.mean("day"))  # 不一致才会报错
+print("da_dc.dims:", da_dc.dims, "→ 结果一致")
+print(da.sel(hour=12))  # sel = select：按坐标值选择
 
-da_yx = da.transpose("y", "x", "wavenumber")  # 用名字指定新顺序
-print("da_yx.dims:", da_yx.dims)
-# xr.testing.assert_allclose(a, b)：数值和坐标都一致时什么也不输出，不一致就报错
-xr.testing.assert_allclose(da_yx.mean("y"), da.mean("y"))
-print("顺序变了，mean('y') 的结果仍然一致")
-
-print("da.sel(wavenumber=1400):")  # 按坐标值取，不用换算下标
-print(da.sel(wavenumber=1400))
-
-# %% 6. xarray：拉曼面扫描
-section("6. xarray · 拉曼面扫描")
-raman = xr.DataArray(
-    data,
-    dims=("x", "y", "wavenumber"),
-    coords={"x": x, "y": y, "wavenumber": wn},
-    name="intensity",
-    attrs={"units": "counts"},  # attrs：一个普通字典，放单位等说明
+# %% 6. xarray：真实大小
+section("6. xarray · 4 个城市 1 月的逐小时气温")
+temps_da = xr.DataArray(
+    temps,
+    dims=("city", "day", "hour"),
+    coords={"city": city, "day": day, "hour": hour},
+    name="temperature",
+    attrs={"units": "°C"},
 )
-print("raman.sizes:", dict(raman.sizes))
-col_mean_xr = raman.mean("y")
-print("raman.mean('y'):", col_mean_xr.dims, col_mean_xr.shape)
-print("和 NumPy 正确结果一致吗？", np.allclose(col_mean_xr.to_numpy(), col_mean))
-print("结果的坐标：", list(col_mean_xr.coords))
-g_map_xr = raman.sel(wavenumber=1580)
-print("raman.sel(wavenumber=1580):", g_map_xr.dims, g_map_xr.shape)
-print("和 NumPy 下标取值一致吗？", np.array_equal(g_map_xr.to_numpy(), g_map))
+print("mean('day') 和 NumPy 正确结果一致：",
+      np.allclose(temps_da.mean("day").values, temps.mean(axis=1)))
+print("sel(city='Shanghai') 和 temps[j] 一致：",
+      np.array_equal(temps_da.sel(city="Shanghai").values, temps[j]))
+print("每个城市 1 月平均气温（°C）：")
+print(temps_da.mean(["day", "hour"]).round(1).to_series())
 
-# %% 7. 本系列的虚拟实验室：直接生成带标签的拉曼面扫描
-section("7. 虚拟实验室")
-lab = make_raman_map()
-print(lab.dims, lab.shape)
-print("attrs:", lab.attrs)
+# %% 7. 示例数据生成器
+section("7. make_temps()")
+t = make_temps()
+print(t.dims, t.shape)
+print(t.attrs)
 print("xarray", xr.__version__, "| numpy", np.__version__, "| pandas", pd.__version__)

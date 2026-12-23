@@ -1,59 +1,43 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """
-pyscience_xr_data —— PyScience · xarray 系列的“虚拟实验室”示例数据
+pyscience_xr_data —— PyScience · xarray 系列的示例数据
 
-本系列所有演示只用这里生成的模拟数据（固定随机种子，每次运行结果完全相同），
-不含任何真实实验数据。目前提供：
+本系列只用简单、人人都能想象的模拟数据（固定随机种子，每次运行结果完全相同），
+不含任何真实测量数据。目前提供：
 
-- ``make_raman_numpy`` / ``make_raman_map``：虚拟拉曼面扫描，x(30) × y(20) × wavenumber(800)。
+- ``make_temps_numpy`` / ``make_temps``：4 个城市 1 月份的逐小时气温，
+  city(4) × day(31) × hour(24)，单位 °C。
 
-后续各集用到的炉温日志、XRD 谱等数据会陆续加进本文件。
+后续各集用到的天气记录、学生成绩等数据会陆续加进本文件。
 
 用法：
-    from pyscience_xr_data import make_raman_map
-    raman = make_raman_map()
+    from pyscience_xr_data import make_temps
+    temps = make_temps()
 """
 
 import numpy as np
 
-__all__ = ["make_raman_numpy", "make_raman_map", "lorentzian"]
+__all__ = ["CITIES", "make_temps_numpy", "make_temps"]
 
-#: 虚拟拉曼面扫描的默认随机种子
-RAMAN_SEED = 2026
+#: 示例数据的默认随机种子
+SEED = 2026
+
+#: 4 个城市，以及各自 1 月的日平均气温（°C）和一天里的气温变化幅度（°C），都是虚构的示意值
+CITIES = {
+    "Beijing": (-3.0, 5.0),
+    "Shanghai": (5.0, 3.5),
+    "Guangzhou": (14.0, 4.0),
+    "Harbin": (-18.0, 5.5),
+}
 
 
-def lorentzian(w, center, fwhm, height):
+def make_temps_numpy(seed=SEED):
     """
-    洛伦兹峰形。
+    生成 4 个城市 1 月份逐小时气温的“裸数组”版本（只用 NumPy）。
 
-    Parameters
-    ----------
-    w : numpy.ndarray
-        波数，单位 cm⁻¹。可以是任意形状，按 NumPy 规则与其余参数广播。
-    center : float or numpy.ndarray
-        峰位，单位 cm⁻¹。
-    fwhm : float or numpy.ndarray
-        半高全宽，单位 cm⁻¹。
-    height : float or numpy.ndarray
-        峰高（峰位处的强度）。
-
-    Returns
-    -------
-    numpy.ndarray
-        各波数处的强度，形状为所有参数广播后的形状。
-    """
-    half = fwhm / 2.0
-    return height * half**2 / ((w - center) ** 2 + half**2)
-
-
-def make_raman_numpy(seed=RAMAN_SEED):
-    """
-    生成虚拟拉曼面扫描的“裸数组”版本（只用 NumPy）。
-
-    模拟一块碳化硅涂层表面的拉曼面扫描：碳化硅的 TO、LO 峰（约 796、970 cm⁻¹）
-    和碳的 D、G 峰（约 1350、1585 cm⁻¹）。左下方有一块富碳区域，
-    碳化硅峰位随 x 方向缓慢偏移；再叠加荧光背景、噪声和少量宇宙射线尖峰。
-    所有参数都是虚构的。
+    每个城市每天的气温是一条“凌晨最冷、下午 3 点最热”的正弦曲线：
+    日平均气温 + 变化幅度 × sin(2π(hour − 9) / 24)。日平均气温每天随机缓慢起伏
+    （模拟冷空气来去），再加上一点随机波动，最后保留 1 位小数。所有数值都是虚构的。
 
     Parameters
     ----------
@@ -62,50 +46,39 @@ def make_raman_numpy(seed=RAMAN_SEED):
 
     Returns
     -------
-    intensity : numpy.ndarray
-        强度，float64，形状 (30, 20, 800)，三个轴依次是 x、y、wavenumber。
-    x : numpy.ndarray
-        x 方向位置，单位 µm，形状 (30,)，取值 0, 1, …, 29。
-    y : numpy.ndarray
-        y 方向位置，单位 µm，形状 (20,)，取值 0, 1, …, 19。
-    wavenumber : numpy.ndarray
-        拉曼位移，单位 cm⁻¹，形状 (800,)，取值 200, 202, …, 1798。
+    temps : numpy.ndarray
+        气温，单位 °C，float64，形状 (4, 31, 24)，三个轴依次是 city、day、hour。
+    city : numpy.ndarray
+        城市名，形状 (4,)：Beijing、Shanghai、Guangzhou、Harbin。
+    day : numpy.ndarray
+        日期（1 月几号），形状 (31,)，取值 1, 2, …, 31。
+    hour : numpy.ndarray
+        时刻（几点钟），形状 (24,)，取值 0, 1, …, 23。
     """
     rng = np.random.default_rng(seed)
-    x = np.arange(30, dtype=float)
-    y = np.arange(20, dtype=float)
-    wavenumber = np.arange(200.0, 1800.0, 2.0)
+    city = np.array(list(CITIES))
+    day = np.arange(1, 32)
+    hour = np.arange(24)
 
-    # 二维网格：X、Y 形状 (30, 20)，再加一个长度为 1 的轴，方便和波数广播
-    X, Y = np.meshgrid(x, y, indexing="ij")
-    carbon = 0.15 + 0.85 * np.exp(-((X - 8.0) ** 2 + (Y - 6.0) ** 2) / (2 * 4.5**2))
-    sic = 1.0 - 0.6 * carbon
-    shift = 1.5 * np.sin(2 * np.pi * X / 30.0)  # 碳化硅峰位的缓慢偏移
-    carbon, sic, shift = carbon[..., None], sic[..., None], shift[..., None]
-    w = wavenumber[None, None, :]
+    mean = np.array([m for m, _ in CITIES.values()])  # (4,)
+    amp = np.array([a for _, a in CITIES.values()])  # (4,)
+    # 日平均气温的起伏：随机游走后减去均值，形状 (4, 31)
+    drift = np.cumsum(rng.normal(0.0, 1.0, (4, 31)), axis=1)
+    drift -= drift.mean(axis=1, keepdims=True)
+    daily = mean[:, None] + drift  # (4, 31)
+    # 一天里的变化：形状 (24,)，下午 3 点最高
+    shape = np.sin(2 * np.pi * (hour - 9) / 24)
 
-    signal = (
-        lorentzian(w, 796.0 + shift, 7.0, 900.0 * sic)
-        + lorentzian(w, 970.0 + shift, 14.0, 260.0 * sic)
-        + lorentzian(w, 1350.0, 60.0, 700.0 * carbon)
-        + lorentzian(w, 1585.0, 45.0, 820.0 * carbon)
-    )
-    background = 120.0 * np.exp(-(w - 200.0) / 900.0) + 40.0 + 20.0 * carbon
-    intensity = signal + background
-    intensity = intensity + rng.normal(0.0, 1.0, intensity.shape) * np.sqrt(intensity)
-
-    # 少量宇宙射线尖峰：随机像素上的单个波数点突然变得很高
-    for _ in range(6):
-        i, j, k = rng.integers(30), rng.integers(20), rng.integers(800)
-        intensity[i, j, k] += rng.uniform(1500.0, 3000.0)
-    return intensity, x, y, wavenumber
+    temps = daily[:, :, None] + amp[:, None, None] * shape[None, None, :]
+    temps = temps + rng.normal(0.0, 0.4, temps.shape)
+    return np.round(temps, 1), city, day, hour
 
 
-def make_raman_map(seed=RAMAN_SEED):
+def make_temps(seed=SEED):
     """
-    生成虚拟拉曼面扫描的 xarray.DataArray 版本。
+    生成 4 个城市 1 月份逐小时气温的 xarray.DataArray 版本。
 
-    数据与 :func:`make_raman_numpy` 完全相同，只是加上了维度名、坐标、名字和属性。
+    数据与 :func:`make_temps_numpy` 完全相同，只是加上了维度名、坐标、名字和属性。
 
     Parameters
     ----------
@@ -115,26 +88,17 @@ def make_raman_map(seed=RAMAN_SEED):
     Returns
     -------
     xarray.DataArray
-        名字为 ``"intensity"``，维度 ``("x", "y", "wavenumber")``，
-        形状 (30, 20, 800)；坐标 x、y（µm）和 wavenumber（cm⁻¹），
-        attrs 中记录单位、激光波长和积分时间（均为虚构）。
+        名字为 ``"temperature"``，维度 ``("city", "day", "hour")``，形状 (4, 31, 24)；
+        坐标 city（城市名）、day（1 月几号）、hour（几点钟），
+        attrs 中记录单位 °C 和说明。
     """
     import xarray as xr  # 只有这个函数需要 xarray
 
-    intensity, x, y, wavenumber = make_raman_numpy(seed)
+    temps, city, day, hour = make_temps_numpy(seed)
     return xr.DataArray(
-        intensity,
-        dims=("x", "y", "wavenumber"),
-        coords={
-            "x": ("x", x, {"units": "µm"}),
-            "y": ("y", y, {"units": "µm"}),
-            "wavenumber": ("wavenumber", wavenumber, {"units": "cm⁻¹", "long_name": "Raman shift"}),
-        },
-        name="intensity",
-        attrs={
-            "units": "counts",
-            "laser_wavelength_nm": 532.0,
-            "integration_time_s": 2.0,
-            "note": "PyScience 模拟数据",
-        },
+        temps,
+        dims=("city", "day", "hour"),
+        coords={"city": city, "day": day, "hour": hour},
+        name="temperature",
+        attrs={"units": "°C", "long_name": "气温", "note": "PyScience 模拟数据"},
     )
