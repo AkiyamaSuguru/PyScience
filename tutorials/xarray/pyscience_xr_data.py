@@ -181,7 +181,7 @@ def make_weather(seed=SEED, dirty=False):
     p = np.array(list(WEATHER_PARAMS.values()))  # (4, 5)
     annual, season_amp, day_amp, hum0, rain0 = (p[:, k] for k in range(5))
 
-    doy = (time.dayofyear.to_numpy() - 1) + time.hour.to_numpy() / 24  # 一年中的第几天（小数）
+    doy = (time.day_of_year.to_numpy() - 1) + time.hour.to_numpy() / 24  # 一年中的第几天（小数）
     hour = time.hour.to_numpy()
     seasonal = -np.cos(2 * np.pi * (doy - 15) / 365)  # 1 月中旬最低，7 月中旬最高，(nt,)
     diurnal = np.sin(2 * np.pi * (hour - 9) / 24)  # 下午 3 点最高，(nt,)
