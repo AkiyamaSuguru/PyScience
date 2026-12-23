@@ -19,6 +19,7 @@ uv run --with xarray --with matplotlib python ep02_design_philosophy.py
 uv run --with xarray python ep03_dataarray_anatomy.py
 uv run --with xarray python ep04_dataset.py
 uv run --with xarray python ep05_numpy_pandas.py
+uv run --with xarray python ep06_indexing.py
 ```
 
 或者在已经装好 xarray 的环境里直接 `python ep01_why_xarray.py`。
@@ -33,6 +34,7 @@ uv run --with xarray python ep05_numpy_pandas.py
 | 第 3 集 | DataArray 解剖：数据、维度、坐标与属性 | [`ep03_dataarray_anatomy.py`](ep03_dataarray_anatomy.py) |
 | 第 4 集 | Dataset：共享坐标的变量容器 | [`ep04_dataset.py`](ep04_dataset.py) |
 | 第 5 集 | 与 NumPy、pandas 互通 | [`ep05_numpy_pandas.py`](ep05_numpy_pandas.py) |
+| 第 6 集 | 索引四件套：isel、sel、loc 与 [] | [`ep06_indexing.py`](ep06_indexing.py) |
 
 ## 示例数据
 
