@@ -23,6 +23,7 @@ uv run --with xarray python ep06_indexing.py
 uv run --with xarray python ep07_advanced_indexing.py
 uv run --with xarray --with netcdf4 python ep08_reshape.py
 uv run --with xarray python ep09_combine.py
+uv run --with xarray python ep10_broadcast_align.py
 ```
 
 或者在已经装好 xarray 的环境里直接 `python ep01_why_xarray.py`。
@@ -41,6 +42,7 @@ uv run --with xarray python ep09_combine.py
 | 第 7 集 | 高级索引与掩码：逐点取值、where、isin 与 query | [`ep07_advanced_indexing.py`](ep07_advanced_indexing.py) |
 | 第 8 集 | 形状变换：转置、增减维度、stack 与 unstack | [`ep08_reshape.py`](ep08_reshape.py) |
 | 第 9 集 | 组合数据：concat、merge 与 combine | [`ep09_combine.py`](ep09_combine.py) |
+| 第 10 集 | 按名字广播与自动对齐 | [`ep10_broadcast_align.py`](ep10_broadcast_align.py) |
 
 ## 示例数据
 
