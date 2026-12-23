@@ -123,7 +123,7 @@ PyScience/
 ├── tests/                   # pytest 测试（用合成的 SEM TIFF，不需要真实数据）
 ├── examples/                # marimo 示例笔记本
 ├── tutorials/               # 视频教程配套代码（只用模拟数据）
-│   └── xarray/              # xarray 系列：每集一个脚本 + 虚拟实验室数据生成器
+│   └── xarray/              # xarray 系列：每集一个脚本 + 简单示例数据生成器
 ├── docs/                    # 使用说明、打包说明、新增工具的约定
 ├── packaging/               # 打包 exe 的入口脚本
 └── .github/workflows/       # 自动测试 + Windows exe 打包

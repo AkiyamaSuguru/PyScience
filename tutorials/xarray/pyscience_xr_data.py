@@ -6,9 +6,11 @@ pyscience_xr_data —— PyScience · xarray 系列的示例数据
 不含任何真实测量数据。目前提供：
 
 - ``make_temps_numpy`` / ``make_temps``：4 个城市 1 月份的逐小时气温，
-  city(4) × day(31) × hour(24)，单位 °C。
+  city(4) × day(31) × hour(24)，单位 °C；
+- ``make_weather``：4 个城市 2026 年全年的逐小时天气（气温、相对湿度、降水量），
+  time(8760) × city(4) 的 xarray.Dataset（第 2 集起使用）。
 
-后续各集用到的天气记录、学生成绩等数据会陆续加进本文件。
+后续各集用到的学生成绩等数据会陆续加进本文件。
 
 用法：
     from pyscience_xr_data import make_temps
@@ -17,7 +19,7 @@ pyscience_xr_data —— PyScience · xarray 系列的示例数据
 
 import numpy as np
 
-__all__ = ["CITIES", "make_temps_numpy", "make_temps"]
+__all__ = ["CITIES", "CITY_INFO", "make_temps_numpy", "make_temps", "make_weather"]
 
 #: 示例数据的默认随机种子
 SEED = 2026
@@ -101,4 +103,134 @@ def make_temps(seed=SEED):
         coords={"city": city, "day": day, "hour": hour},
         name="temperature",
         attrs={"units": "°C", "long_name": "气温", "note": "PyScience 模拟数据"},
+    )
+
+
+#: 4 个城市的纬度（°N）和海拔（m），都是大致的示意值
+CITY_INFO = {
+    "Beijing": (39.9, 44.0),
+    "Shanghai": (31.2, 4.0),
+    "Guangzhou": (23.1, 21.0),
+    "Harbin": (45.8, 142.0),
+}
+
+#: 天气记录用到的城市参数（都是虚构的示意值）：
+#: 年平均气温 °C、季节变化幅度 °C、一天里的变化幅度 °C、平均相对湿度 %、下雨的基础概率
+WEATHER_PARAMS = {
+    "Beijing": (12.5, 15.0, 5.0, 55.0, 0.030),
+    "Shanghai": (17.0, 11.0, 3.5, 75.0, 0.060),
+    "Guangzhou": (22.5, 7.5, 4.0, 78.0, 0.075),
+    "Harbin": (5.0, 21.0, 5.5, 65.0, 0.030),
+}
+
+
+def _season(month):
+    """
+    把月份换成季节名（3–5 月春，6–8 月夏，9–11 月秋，12–2 月冬）。
+
+    Parameters
+    ----------
+    month : numpy.ndarray
+        月份，取值 1 到 12 的整数数组。
+
+    Returns
+    -------
+    numpy.ndarray
+        与 ``month`` 形状相同的字符串数组，取值 "春"、"夏"、"秋"、"冬"。
+    """
+    names = np.array(["冬", "冬", "春", "春", "春", "夏", "夏", "夏", "秋", "秋", "秋", "冬"])
+    return names[np.asarray(month) - 1]
+
+
+def make_weather(seed=SEED, dirty=False):
+    """
+    生成 4 个城市 2026 年全年逐小时天气记录的 xarray.Dataset。
+
+    三个变量共享 time 和 city 两个维度：
+
+    - temperature：气温，°C。年平均气温 + 季节变化（1 月中旬最冷）+ 一天里的变化
+      （下午 3 点最热）+ 几天尺度的随机起伏（冷空气来去）+ 一点随机波动，保留 1 位小数；
+    - humidity：相对湿度，%。气温高的时候偏低，夏季偏高，限制在 15 到 100 之间，取整数；
+    - precipitation：降水量，mm（每小时）。大多数小时为 0，夏季更容易下雨，保留 1 位小数。
+
+    坐标：time（2026-01-01 00:00 到 2026-12-31 23:00，逐小时，8760 个）、
+    city（4 个城市）、lat（纬度，只依赖 city）、elevation（海拔，只依赖 city）、
+    season（季节，只依赖 time）。所有数值都是虚构的示意，不是真实的天气记录。
+
+    Parameters
+    ----------
+    seed : int, optional
+        随机种子，默认 2026。种子相同，生成的数据完全相同。
+    dirty : bool, optional
+        默认 False。为 True 时，额外加入少量缺失值（NaN）和明显错误的气温读数
+        （99.9 °C，模拟传感器故障），用来练习数据清洗。
+
+    Returns
+    -------
+    xarray.Dataset
+        维度 time(8760) × city(4)，数据变量 temperature、humidity、precipitation，
+        每个变量的 attrs 里记录 units 和 long_name。
+    """
+    import pandas as pd
+    import xarray as xr
+
+    rng = np.random.default_rng(seed)
+    time = pd.date_range("2026-01-01 00:00", "2026-12-31 23:00", freq="h")
+    city = np.array(list(WEATHER_PARAMS))
+    nt, nc = time.size, city.size
+    p = np.array(list(WEATHER_PARAMS.values()))  # (4, 5)
+    annual, season_amp, day_amp, hum0, rain0 = (p[:, k] for k in range(5))
+
+    doy = (time.dayofyear.to_numpy() - 1) + time.hour.to_numpy() / 24  # 一年中的第几天（小数）
+    hour = time.hour.to_numpy()
+    seasonal = -np.cos(2 * np.pi * (doy - 15) / 365)  # 1 月中旬最低，7 月中旬最高，(nt,)
+    diurnal = np.sin(2 * np.pi * (hour - 9) / 24)  # 下午 3 点最高，(nt,)
+
+    # 几天尺度的随机起伏（模拟冷空气来去）：逐日的一阶自回归序列，再插值到每个小时
+    nd = 366
+    walk = np.zeros((nd, nc))
+    for i in range(1, nd):
+        walk[i] = 0.8 * walk[i - 1] + rng.normal(0.0, 1.5, nc)
+    walk -= walk.mean(axis=0)
+    days = np.arange(nd)
+    drift = np.stack([np.interp(doy, days, walk[:, j]) for j in range(nc)], axis=1)
+
+    temp = (annual + season_amp * seasonal[:, None] + day_amp * diurnal[:, None] + drift
+            + rng.normal(0.0, 0.5, (nt, nc)))
+
+    hum = (hum0 + 8.0 * seasonal[:, None] - 12.0 * diurnal[:, None] - 1.5 * drift
+           + rng.normal(0.0, 4.0, (nt, nc)))
+    hum = np.clip(hum, 15, 100)
+
+    rain_p = rain0 * (1 + 0.8 * seasonal[:, None])  # 夏季更容易下雨
+    raining = rng.random((nt, nc)) < rain_p
+    precip = np.where(raining, rng.gamma(0.8, 2.5, (nt, nc)), 0.0)
+    hum = np.where(raining, np.maximum(hum, 85.0), hum)
+
+    temp, hum, precip = np.round(temp, 1), np.round(hum), np.round(precip, 1)
+
+    if dirty:
+        for arr in (temp, hum, precip):
+            idx = rng.choice(nt * nc, size=int(0.004 * nt * nc), replace=False)
+            arr.flat[idx] = np.nan
+        bad = rng.choice(nt * nc, size=12, replace=False)
+        temp.flat[bad] = 99.9
+
+    lat = [CITY_INFO[c][0] for c in city]
+    elev = [CITY_INFO[c][1] for c in city]
+    dims = ("time", "city")
+    return xr.Dataset(
+        data_vars={
+            "temperature": (dims, temp, {"units": "°C", "long_name": "气温"}),
+            "humidity": (dims, hum, {"units": "%", "long_name": "相对湿度"}),
+            "precipitation": (dims, precip, {"units": "mm", "long_name": "小时降水量"}),
+        },
+        coords={
+            "time": time,
+            "city": city,
+            "lat": ("city", lat, {"units": "°N", "long_name": "纬度"}),
+            "elevation": ("city", elev, {"units": "m", "long_name": "海拔"}),
+            "season": ("time", _season(time.month.to_numpy())),
+        },
+        attrs={"title": "4 个城市 2026 年逐小时天气（模拟）", "note": "PyScience 模拟数据"},
     )

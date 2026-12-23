@@ -25,3 +25,6 @@ Thumbs.db
 *.tiff
 !tests/data/*.tif
 scalebar/
+
+# xarray 教程运行时生成的图
+tutorials/xarray/*.png
