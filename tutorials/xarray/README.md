@@ -24,6 +24,7 @@ uv run --with xarray python ep07_advanced_indexing.py
 uv run --with xarray --with netcdf4 python ep08_reshape.py
 uv run --with xarray python ep09_combine.py
 uv run --with xarray python ep10_broadcast_align.py
+uv run --with xarray python ep11_reduce_weight_cumulative.py
 ```
 
 或者在已经装好 xarray 的环境里直接 `python ep01_why_xarray.py`。
@@ -43,6 +44,7 @@ uv run --with xarray python ep10_broadcast_align.py
 | 第 8 集 | 形状变换：转置、增减维度、stack 与 unstack | [`ep08_reshape.py`](ep08_reshape.py) |
 | 第 9 集 | 组合数据：concat、merge 与 combine | [`ep09_combine.py`](ep09_combine.py) |
 | 第 10 集 | 按名字广播与自动对齐 | [`ep10_broadcast_align.py`](ep10_broadcast_align.py) |
+| 第 11 集 | 归约、加权与累积 | [`ep11_reduce_weight_cumulative.py`](ep11_reduce_weight_cumulative.py) |
 
 ## 示例数据
 
