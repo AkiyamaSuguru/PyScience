@@ -1,0 +1,35 @@
+# PyScience · xarray 系列 配套代码
+
+xarray 系列是 PyScience 的子系列视频教程：从 NumPy、pandas 出发，先讲设计哲学，再讲实际应用，
+最后带着实战经验回头再看设计哲学。这里放每一集视频里演示的全部代码。
+
+- 所有示例只用模拟数据，由 `pyscience_xr_data.py` 按固定随机种子生成（“虚拟实验室”），每次运行结果完全相同；
+- 代码在 **xarray 2026.12.0**（NumPy 2.5.5、pandas 3.1.2、Python 3.13）上实际运行过，视频里的数字都是真实输出；
+- xarray 2026.12.0 需要 Python 3.12 及以上。
+
+## 运行
+
+在本文件夹里运行（每一集都是一个独立的脚本）：
+
+```bash
+cd tutorials/xarray
+uv run --with xarray python ep01_why_xarray.py
+```
+
+或者在已经装好 xarray 的环境里直接 `python ep01_why_xarray.py`。
+脚本里的 `# %%` 把代码分成单元，可以在 VS Code、PyCharm 或 Jupyter 里逐段运行。
+
+## 分集
+
+| 集 | 标题 | 代码 |
+| --- | --- | --- |
+| 第 1 集 | 裸数组的烦恼：为什么需要 xarray | [`ep01_why_xarray.py`](ep01_why_xarray.py) |
+
+## 虚拟实验室数据
+
+| 函数 | 内容 |
+| --- | --- |
+| `make_raman_numpy()` | 虚拟拉曼面扫描的裸数组版本：强度 (30, 20, 800) 和 x、y、wavenumber 三个坐标数组 |
+| `make_raman_map()` | 同一份数据的 `xarray.DataArray` 版本，带维度名、坐标、单位和属性 |
+
+后续各集用到的炉温日志、XRD 谱等数据会陆续加入 `pyscience_xr_data.py`。

@@ -100,6 +100,10 @@ uv run --extra gui python -m pyscience.apps.sem_figure
 Windows 用户可以直接下载打包好的 `PyScience-SEM.exe`（见仓库的 Releases 或 Actions 页面），
 自己打包的步骤见 [docs/build_windows_exe.md](docs/build_windows_exe.md)。
 
+## 视频教程配套代码
+
+- [tutorials/xarray/](tutorials/xarray/)：**xarray 系列**，从 NumPy、pandas 出发讲清 xarray，每集一个可直接运行的脚本，只用模拟数据。
+
 ## 仓库结构
 
 ```text
@@ -118,6 +122,8 @@ PyScience/
 │           └── app.py       # Flet 界面
 ├── tests/                   # pytest 测试（用合成的 SEM TIFF，不需要真实数据）
 ├── examples/                # marimo 示例笔记本
+├── tutorials/               # 视频教程配套代码（只用模拟数据）
+│   └── xarray/              # xarray 系列：每集一个脚本 + 虚拟实验室数据生成器
 ├── docs/                    # 使用说明、打包说明、新增工具的约定
 ├── packaging/               # 打包 exe 的入口脚本
 └── .github/workflows/       # 自动测试 + Windows exe 打包
