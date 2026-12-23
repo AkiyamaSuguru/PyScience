@@ -20,6 +20,7 @@ uv run --with xarray python ep03_dataarray_anatomy.py
 uv run --with xarray python ep04_dataset.py
 uv run --with xarray python ep05_numpy_pandas.py
 uv run --with xarray python ep06_indexing.py
+uv run --with xarray python ep07_advanced_indexing.py
 ```
 
 或者在已经装好 xarray 的环境里直接 `python ep01_why_xarray.py`。
@@ -35,6 +36,7 @@ uv run --with xarray python ep06_indexing.py
 | 第 4 集 | Dataset：共享坐标的变量容器 | [`ep04_dataset.py`](ep04_dataset.py) |
 | 第 5 集 | 与 NumPy、pandas 互通 | [`ep05_numpy_pandas.py`](ep05_numpy_pandas.py) |
 | 第 6 集 | 索引四件套：isel、sel、loc 与 [] | [`ep06_indexing.py`](ep06_indexing.py) |
+| 第 7 集 | 高级索引与掩码：逐点取值、where、isin 与 query | [`ep07_advanced_indexing.py`](ep07_advanced_indexing.py) |
 
 ## 示例数据
 
