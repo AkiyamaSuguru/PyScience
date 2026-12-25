@@ -79,6 +79,42 @@ def half_hour(y):
     return np.interp(np.arange(0, 24, 0.5), np.arange(24), y)
 
 
+def corr_1d(a, b):
+    """
+    两条一维序列的相关系数（皮尔逊相关）。只接受一维数组。
+
+    Parameters
+    ----------
+    a, b : numpy.ndarray
+        两条一样长的一维数组，例如两个城市同一天的 24 小时气温。
+
+    Returns
+    -------
+    float
+        相关系数，在 -1 到 1 之间，越接近 1 说明两条曲线涨落越一致。
+    """
+    return np.corrcoef(a, b)[0, 1]
+
+
+def smooth_n(y, n=3):
+    """
+    n 点滑动平均。只接受一维数组。
+
+    Parameters
+    ----------
+    y : numpy.ndarray
+        一维数组。
+    n : int
+        窗口里有几个点，默认 3。
+
+    Returns
+    -------
+    numpy.ndarray
+        和 y 一样长的平滑结果（两端用 0 补齐）。
+    """
+    return np.convolve(y, np.ones(n) / n, mode="same")
+
+
 CALLS = {"n": 0}
 
 
@@ -168,8 +204,28 @@ for vec in [True, ["city"], False]:
                          output_core_dims=[["hour"]], vectorize=vec)
     print(f"vectorize={vec!s:8s} 调用 {CALLS['n']:3d} 次, 最大值 {float(res.max()):.1f}")
 
-# %% 6. 配合 dask 并行
-section("6. dask")
+# %% 6. 两个输入、输出没有核心维度、给函数传参数
+section("6. 两个输入和 kwargs")
+r = xr.apply_ufunc(corr_1d, temps.sel(city="Beijing"), temps.sel(city="Shanghai"),
+                   input_core_dims=[["hour"], ["hour"]],  # 两个输入，各自一条 hour
+                   output_core_dims=[[]],                 # 每次只返回一个数：没有核心维度
+                   vectorize=True)
+print("北京和上海每天的相关系数:", r.dims, r.shape, r.values[:3].round(3))
+print("最小:", round(float(r.min()), 3), "| 平均:", round(float(r.mean()), 3))
+every = xr.apply_ufunc(corr_1d, temps, temps.sel(city="Beijing"),
+                       input_core_dims=[["hour"], ["hour"]],
+                       vectorize=True)  # 第二个输入（北京）自动广播到 4 个城市
+print("每个城市和北京:", every.dims)
+for name, val in zip(every.city.values, every.mean("day").values):
+    print(f"  {name}: {val:.3f}")
+s5 = xr.apply_ufunc(smooth_n, temps, input_core_dims=[["hour"]], output_core_dims=[["hour"]],
+                    vectorize=True, kwargs={"n": 5})  # kwargs 传给函数
+print("北京 1 月 1 日 10–14 点:", temps.sel(city="Beijing", day=1, hour=slice(10, 14)).values)
+print("12 点: 3 点平均", round(float(smooth.sel(city="Beijing", day=1, hour=12)), 2),
+      "| 5 点平均", round(float(s5.sel(city="Beijing", day=1, hour=12)), 2))
+
+# %% 7. 配合 dask 并行
+section("7. dask")
 chunked = temps.chunk({"city": 1})  # 每个城市一块
 lazy = xr.apply_ufunc(smooth_1d, chunked, input_core_dims=[["hour"]], output_core_dims=[["hour"]],
                       vectorize=True, dask="parallelized", output_dtypes=[float])
@@ -187,8 +243,8 @@ try:
 except ValueError as err:
     print("核心维度被切开: ValueError:", str(err).split(". To fix")[0])
 
-# %% 7. 旧参数
-section("7. 旧参数")
+# %% 8. 旧参数
+section("8. 旧参数")
 try:
     xr.apply_ufunc(smooth_1d, chunked, input_core_dims=[["hour"]], output_core_dims=[["hour"]],
                    vectorize=True, dask="parallelized", meta=np.ndarray)
