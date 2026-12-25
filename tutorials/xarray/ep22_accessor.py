@@ -108,6 +108,22 @@ class TempAccessor:
         da = self._obj
         return (da.max("hour") - da.min("hour")).rename("daily_range")
 
+    def hot_days(self, threshold=10.0):
+        """
+        每个城市有几天的最高温超过 threshold。
+
+        Parameters
+        ----------
+        threshold : float
+            温度门槛，单位和数据相同，默认 10。
+
+        Returns
+        -------
+        xarray.DataArray
+            少了 day 和 hour 两个维度，值是天数。
+        """
+        return (self._obj.max("hour") > threshold).sum("day")
+
     def hottest_hour(self):
         """
         一天里最热的是几点：沿 hour 找最大值所在的坐标（idxmax）。
@@ -224,6 +240,15 @@ hot = temps.mean("day").temp.hottest_hour()  # 先平均成典型的一天，再
 print("典型一天里最热的是几点:", dict(zip(hot.city.values.tolist(), hot.values.tolist())))
 print("北京 1 月 1 日 12 点:", float(temps.sel(city="Beijing", day=1, hour=12)), "°C →",
       round(float(temps.temp.to_fahrenheit().sel(city="Beijing", day=1, hour=12)), 2), "°F")
+
+# %% 3b. 方法带参数、连着用
+section("3b. 带参数、连着用")
+print("最高温超过 10 °C 的天数:", temps.temp.hot_days().values.tolist())
+print("最高温超过 20 °C 的天数:", temps.temp.hot_days(threshold=20).values.tolist())
+bj_c = temps.temp.daily_range().sel(city="Beijing").mean()
+bj_f = temps.temp.to_fahrenheit().temp.daily_range()  # 返回的还是 DataArray，能接着点 temp
+bj_f = bj_f.sel(city="Beijing").mean()
+print("北京平均日较差:", round(float(bj_c), 1), "°C =", round(float(bj_f), 1), "°F")
 
 # %% 4. Dataset 的 accessor
 section("4. Dataset accessor")
