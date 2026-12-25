@@ -168,6 +168,17 @@ traj["y"].attrs = {"units": "m", "long_name": "高度"}
 traj.attrs = {"title": "抛体运动参数扫描（不计空气阻力）", "g": G}
 print("每个变量多少个数：", traj["x"].size, " 内存约", traj.nbytes // 1024, "KB")
 print(traj)
+one = traj.sel(speed=20, angle=45)  # 取出一条轨迹：只剩 t 一个维度
+print("一条轨迹的维度：", one["x"].dims)
+print(
+    "t=1 秒时：x =",
+    float(one["x"].sel(t=1.0).round(2)),
+    "m，y =",
+    float(one["y"].sel(t=1.0).round(2)),
+    "m",
+)
+near = one.sel(t=1.23, method="nearest")  # 1.23 秒不在网格上，取最近的 1.25 秒
+print("method='nearest' 取到的时刻：", float(near["t"]), " y =", float(near["y"].round(2)), "m")
 
 # %% 3. 射程和最高点
 section("3. 射程和最高点")
@@ -183,6 +194,16 @@ R_num = traj["x"].max("t")
 H_num = traj["y"].max("t")
 print("从轨迹量出来的射程，和公式最多差多少米：", float(abs(R_num - R).max().round(2)))
 print("从轨迹量出来的最高点，和公式最多差多少米：", float(abs(H_num - H).max().round(3)))
+# 变体：飞行时间。公式 T = 2·v·sinθ / g；从轨迹数：还在空中的点数 × 时间步
+T = 2 * speed * np.sin(theta) / G
+T_num = traj["y"].notnull().sum("t") * 0.05
+print(
+    "speed=20、45° 的飞行时间：公式",
+    float(T.sel(speed=20, angle=45).round(3)),
+    "s，数点",
+    float(T_num.sel(speed=20, angle=45).round(3)),
+    "s",
+)
 
 # %% 4. 射程最远的角度
 section("4. idxmax")
@@ -241,6 +262,7 @@ n = fine_angle.size * fine_speed.size * fine_t.size
 print("细网格的组合数：", n, " 一个 float64 变量约", round(n * 8 / 1e6), "MB")
 lazy_t = fine_t.chunk(t=1000)  # 只把 t 分块，其他照旧
 lazy_y = fine_speed * np.sin(np.deg2rad(fine_angle)) * lazy_t - 0.5 * G * lazy_t**2
+print("lazy_y 报告的大小：", round(lazy_y.nbytes / 1e6), "MB（还没真正算，也没占这么多内存）")
 print(
     "lazy_y 是 dask 数组：",
     type(lazy_y.data).__name__,
