@@ -88,6 +88,11 @@ print(by_season.dims, by_season.shape)
 print("默认顺序:", by_season.season.values)  # 分组标签按排序排列
 by_season = by_season.sel(season=["春", "夏", "秋", "冬"])  # 用 sel 排成想要的顺序
 print(by_season.round(1).to_pandas())
+weather = make_weather()
+ds_season = weather.groupby("season").mean()  # 整个 Dataset 一起分组：三个变量都算
+print("Dataset 分组后的变量:", list(ds_season.data_vars))
+rain = weather["precipitation"].groupby("season").sum().sel(season=["春", "夏", "秋", "冬"])
+print("广州各季节降水总量:", rain.sel(city="Guangzhou").round(1).values)
 
 # %% 3. 不用先建坐标：time.month
 section("3. time.month")
@@ -121,6 +126,8 @@ section("6. map 与距平")
 rng = temp.groupby("season").map(value_range)  # 每组跑一次自己的函数
 print(rng.dims, "北京各季节气温极差:",
       rng.sel(city="Beijing", season=["春", "夏", "秋", "冬"]).round(1).values)
+q90 = temp.groupby("season").quantile(0.9, dim="time")  # 现成的方法也能直接接在后面
+print("北京各季节 0.9 分位数:", q90.sel(city="Beijing", season=["春", "夏", "秋", "冬"]).values)
 monthly = temp.groupby("time.month").mean()
 anom = temp.groupby("time.month") - monthly  # 每个时刻减去它所在月份的平均
 print(anom.dims, anom.shape)
