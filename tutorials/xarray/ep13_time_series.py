@@ -119,3 +119,7 @@ try:
     _ = small.time.dt.week  # 已移除
 except AttributeError as err:
     print("dt.week:", err)
+try:
+    temp.resample(time="1M").mean()  # 月份要写 ME，不能写 M
+except ValueError as err:
+    print("1M:", str(err)[:120])
