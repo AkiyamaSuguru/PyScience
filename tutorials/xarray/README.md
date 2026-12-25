@@ -32,6 +32,7 @@ uv run --with xarray --with scipy python ep15_interp_calculus.py
 uv run --with xarray --with scipy python ep16_fitting.py
 uv run --with xarray --with matplotlib python ep17_plotting.py
 uv run --with xarray --with netcdf4 python ep18_netcdf.py
+uv run --with xarray --with netcdf4 --with "zarr>=3.1" --with dask python ep19_zarr_batch.py
 ```
 
 或者在已经装好 xarray 的环境里直接 `python ep01_why_xarray.py`。
@@ -59,6 +60,7 @@ uv run --with xarray --with netcdf4 python ep18_netcdf.py
 | 第 16 集 | 拟合：polyfit 与 curvefit | [`ep16_fitting.py`](ep16_fitting.py) |
 | 第 17 集 | 绘图：一行出图的 .plot | [`ep17_plotting.py`](ep17_plotting.py) |
 | 第 18 集 | netCDF 与 CF 约定 | [`ep18_netcdf.py`](ep18_netcdf.py) |
+| 第 19 集 | Zarr、批量读入与从 txt 构建 Dataset | [`ep19_zarr_batch.py`](ep19_zarr_batch.py) |
 
 ## 示例数据
 
