@@ -186,8 +186,9 @@ print("method='nearest' 取到的时刻：", float(near["t"]), " y =", float(nea
 
 # %% 3. 射程和最高点
 section("3. 射程和最高点")
-R = (speed**2 * np.sin(2 * theta) / G).rename("range")
-H = ((speed * np.sin(theta)) ** 2 / (2 * G)).rename("height")
+R = speed**2 * np.sin(2 * theta) / G
+H = (speed * np.sin(theta)) ** 2 / (2 * G)
+R.name, H.name = "range", "height"
 R.attrs = {"units": "m", "long_name": "射程"}
 H.attrs = {"units": "m", "long_name": "最高点"}
 print("R 的维度：", R.dims, " 形状：", R.shape)
