@@ -185,6 +185,15 @@ print(ds["rank"].to_pandas())
 top = ds["total"].sel(exam=3).idxmax("student")
 print("第 3 次考试第一名：", str(top.values), round(float(ds["total"].sel(exam=3).max()), 1))
 
+# 变体：百分位排名，pct=True 时名次变成 0 到 1 之间的比例（1 表示最高分）
+pct = ds["total"].rank("student", pct=True)
+print(
+    "第 3 次 B04 的百分位：",
+    float(pct.sel(student="B04", exam=3)),
+    " B05：",
+    round(float(pct.sel(student="B05", exam=3)), 3),
+)
+
 # %% 6. 按班级比较、分数段
 section("6. 按班级比较")
 by_class = ds["total"].groupby("class_name").mean()
@@ -197,11 +206,19 @@ print(
     dict(zip([str(b) for b in counts.total_bins.values], counts.values.tolist())),
 )
 
+# 变体：按班级、按科目比较（score 本身就有 subject 维度）
+by_class_subject = ds["score"].sel(exam=3).groupby("class_name").mean()
+print("第 3 次各班各科平均：\n", by_class_subject.round(1).to_pandas())
+
 # %% 7. 进步
 section("7. 进步")
 progress = ds["total"].sel(exam=3) - ds["total"].sel(exam=1)
 print(progress.round(1).to_pandas())
 print("进步最多：", str(progress.idxmax("student").values), round(float(progress.max()), 1))
+
+# 变体：各科的平均进步
+subject_progress = (ds["score"].sel(exam=3) - ds["score"].sel(exam=1)).mean("student")
+print("各科平均进步：", subject_progress.round(2).to_pandas().to_dict())
 
 # %% 8. 出图和导出
 section("8. 出图和导出")
@@ -217,6 +234,16 @@ table = ds[["total", "rank"]].to_dataframe()
 table.to_csv(OUT / "total_rank.csv")
 print("导出的表格前 3 行：\n", table.head(3).round(1))
 print("表格行数：", len(table))
+
+# %% 8b. 对照：用 pandas 算加权总分
+section("8b. pandas 对照")
+df = long.assign(credit=long["subject"].map(SUBJECTS))  # 每行加上这门课的学分
+df["weighted"] = df["score"] * df["credit"]
+sums = df.groupby(["exam", "student"])[["weighted", "credit"]].sum()
+sums["total"] = sums["weighted"] / sums["credit"]
+print("pandas 结果的行数：", len(sums), "（B02 第 3 次没有行，不是 NaN）")
+xr_total = ds["total"].to_series().dropna()
+print("和 xarray 的 total 最大差：", float((sums["total"] - xr_total).abs().max()))
 
 # %% 9. 常见坑
 section("9. 常见坑")
