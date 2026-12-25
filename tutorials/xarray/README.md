@@ -36,6 +36,7 @@ uv run --with xarray --with netcdf4 --with "zarr>=3.1" --with dask python ep19_z
 uv run --with xarray --with netcdf4 --with dask python ep20_dask.py
 uv run --with xarray --with dask python ep21_apply_ufunc.py
 uv run --with xarray --with pint-xarray --with cf_xarray python ep22_accessor.py
+uv run --with xarray --with scipy python ep23_indexes.py
 ```
 
 或者在已经装好 xarray 的环境里直接 `python ep01_why_xarray.py`。
@@ -67,6 +68,7 @@ uv run --with xarray --with pint-xarray --with cf_xarray python ep22_accessor.py
 | 第 20 集 | Dask 与惰性计算 | [`ep20_dask.py`](ep20_dask.py) |
 | 第 21 集 | apply_ufunc：把任意函数变成 xarray 函数 | [`ep21_apply_ufunc.py`](ep21_apply_ufunc.py) |
 | 第 22 集 | 扩展 xarray：自定义 accessor 与生态 | [`ep22_accessor.py`](ep22_accessor.py) |
+| 第 23 集 | 灵活索引：MultiIndex、RangeIndex 与自定义 Index | [`ep23_indexes.py`](ep23_indexes.py) |
 
 ## 示例数据
 
