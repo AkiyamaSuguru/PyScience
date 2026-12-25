@@ -33,6 +33,7 @@ uv run --with xarray --with scipy python ep16_fitting.py
 uv run --with xarray --with matplotlib python ep17_plotting.py
 uv run --with xarray --with netcdf4 python ep18_netcdf.py
 uv run --with xarray --with netcdf4 --with "zarr>=3.1" --with dask python ep19_zarr_batch.py
+uv run --with xarray --with netcdf4 --with dask python ep20_dask.py
 ```
 
 或者在已经装好 xarray 的环境里直接 `python ep01_why_xarray.py`。
@@ -61,6 +62,7 @@ uv run --with xarray --with netcdf4 --with "zarr>=3.1" --with dask python ep19_z
 | 第 17 集 | 绘图：一行出图的 .plot | [`ep17_plotting.py`](ep17_plotting.py) |
 | 第 18 集 | netCDF 与 CF 约定 | [`ep18_netcdf.py`](ep18_netcdf.py) |
 | 第 19 集 | Zarr、批量读入与从 txt 构建 Dataset | [`ep19_zarr_batch.py`](ep19_zarr_batch.py) |
+| 第 20 集 | Dask 与惰性计算 | [`ep20_dask.py`](ep20_dask.py) |
 
 ## 示例数据
 
