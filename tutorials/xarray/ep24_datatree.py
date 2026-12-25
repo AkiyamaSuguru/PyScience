@@ -67,7 +67,8 @@ def c_to_f(ds):
     out = ds.copy()
     for name, var in ds.data_vars.items():
         if var.attrs.get("units") == "°C":
-            out[name] = (var * 9 / 5 + 32).assign_attrs(units="°F")
+            f = var * 9 / 5 + 32
+            out[name] = f.assign_attrs(units="°F")
     return out
 
 
@@ -123,8 +124,10 @@ section("3. 全系列数据装进一棵树")
 temps = make_temps().to_dataset()  # city × day × hour 的气温
 weather = make_weather()  # time × city 的天气
 scores_long = make_scores_long()
-scores = scores_long.set_index(["student", "subject", "exam"])[["score"]].to_xarray()
-scores = scores.assign_coords(class_name=("student", [s[0] for s in scores.student.values]))
+keys = ["student", "subject", "exam"]
+scores = scores_long.set_index(keys)[["score"]].to_xarray()
+first = [s[0] for s in scores.student.values]  # 学号的第一个字母就是班级
+scores = scores.assign_coords(class_name=("student", first))
 scores["score"].attrs["units"] = "分"
 
 daily_max = temps.max("hour")  # 每天最高温
@@ -235,18 +238,20 @@ except KeyError as err:
 # 坑 3：只读一个分组时，父节点上的坐标不会跟过来
 nc2 = OUT / "station.nc"
 station.to_netcdf(nc2)
-alone = xr.open_dataset(nc2, group="daily")
+a = xr.open_dataset(nc2, group="daily")  # 只读 daily 这一个分组
+b = xr.open_datatree(nc2)["daily"]  # 读整棵树，再取 daily 节点
 print(
     "坑 3 单独读 daily 的坐标：",
-    list(alone.coords),
+    list(a.coords),
     " 用 open_datatree 读：",
-    list(xr.open_datatree(nc2)["daily"].to_dataset().coords),
+    list(b.to_dataset().coords),
 )
-alone.close()
+a.close()
 
 # 坑 4：函数假设每个节点都有某个变量
 try:
-    xr.map_over_datasets(lambda ds: ds[["temperature"]] * 2, series)
+    double = lambda ds: ds[["temperature"]] * 2  # noqa: E731
+    xr.map_over_datasets(double, series)
 except KeyError as err:
     print("坑 4 KeyError:", str(err).splitlines()[0][:80])
 
