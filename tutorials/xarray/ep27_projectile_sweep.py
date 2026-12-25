@@ -291,7 +291,7 @@ except ValueError as err:
     print("坑 2：ValueError:", err)
 # 坑 3：维度名写错，速度也叫 angle，坐标按值对齐，悄悄只剩重叠的几个
 bad_speed = xr.DataArray(np.arange(10, 35, 5), dims="angle", coords={"angle": np.arange(10, 35, 5)})
-bad = bad_speed**2 * np.sin(2 * np.deg2rad(angle)) / G
+bad = bad_speed**2 * np.sin(2 * theta) / G
 print("坑 3 维度名写错：", bad.dims, bad.shape, " 剩下的角度：", bad["angle"].values.tolist())
 # 坑 4：落地以后的点没去掉，射程量大了
 x_all = speed * np.cos(theta) * t  # 没有 where
