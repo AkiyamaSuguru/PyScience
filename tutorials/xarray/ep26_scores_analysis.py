@@ -102,7 +102,8 @@ def exam_table(long, exam):
     xarray.DataArray
         维度 (student, subject)，缺考的位置是 NaN。
     """
-    table = long[long["exam"] == exam].pivot(index="student", columns="subject", values="score")
+    rows = long[long["exam"] == exam]  # 只留这次考试的行
+    table = rows.pivot(index="student", columns="subject", values="score")
     return xr.DataArray(table, dims=("student", "subject"), name="score")
 
 
@@ -159,7 +160,9 @@ print(
     "outer 里 B06 的成绩全是 NaN：", bool(merged_outer["score"].sel(student="B06").isnull().all())
 )
 ds = merged_inner.set_coords("class_name")  # 只分析参加过考试的学生，班级当作坐标
-credits = xr.DataArray(list(SUBJECTS.values()), dims="subject", coords={"subject": list(SUBJECTS)})
+credits = xr.DataArray(
+    [4, 5, 3], dims="subject", coords={"subject": ["Chinese", "Math", "English"]}
+)
 ds = ds.assign_coords(credit=credits.sel(subject=ds.subject))  # 学分：语文 4、数学 5、英语 3
 print(ds)
 
@@ -199,7 +202,8 @@ section("6. 按班级比较")
 by_class = ds["total"].groupby("class_name").mean()
 print(by_class.round(2).to_pandas())
 bins = [0, 60, 70, 80, 90, 100]
-counts = ds["total"].sel(exam=3).groupby_bins(ds["total"].sel(exam=3), bins).count()
+t3 = ds["total"].sel(exam=3)
+counts = t3.groupby_bins(t3, bins).count()
 counts = counts.fillna(0).astype(int)  # 没有人的分数段 count 出来是 NaN，换成 0
 print(
     "第 3 次考试各分数段人数：",
@@ -217,13 +221,15 @@ print(progress.round(1).to_pandas())
 print("进步最多：", str(progress.idxmax("student").values), round(float(progress.max()), 1))
 
 # 变体：各科的平均进步
-subject_progress = (ds["score"].sel(exam=3) - ds["score"].sel(exam=1)).mean("student")
+diff = ds["score"].sel(exam=3) - ds["score"].sel(exam=1)
+subject_progress = diff.mean("student")
 print("各科平均进步：", subject_progress.round(2).to_pandas().to_dict())
 
 # %% 8. 出图和导出
 section("8. 出图和导出")
 fig, axes = plt.subplots(1, 2, figsize=(10, 4), sharey=True)
-for ax, (cls, group) in zip(axes, ds["total"].groupby("class_name")):
+groups = ds["total"].groupby("class_name")
+for ax, (cls, group) in zip(axes, groups):
     group.plot.line(x="exam", hue="student", marker="o", ax=ax)
     ax.set_title(f"{cls} 班")
     ax.set_xticks([1, 2, 3])
@@ -239,7 +245,8 @@ print("表格行数：", len(table))
 section("8b. pandas 对照")
 df = long.assign(credit=long["subject"].map(SUBJECTS))  # 每行加上这门课的学分
 df["weighted"] = df["score"] * df["credit"]
-sums = df.groupby(["exam", "student"])[["weighted", "credit"]].sum()
+cols = ["weighted", "credit"]
+sums = df.groupby(["exam", "student"])[cols].sum()
 sums["total"] = sums["weighted"] / sums["credit"]
 print("pandas 结果的行数：", len(sums), "（B02 第 3 次没有行，不是 NaN）")
 xr_total = ds["total"].to_series().dropna()
