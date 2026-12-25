@@ -124,6 +124,8 @@ print(rng.dims, "北京各季节气温极差:",
 monthly = temp.groupby("time.month").mean()
 anom = temp.groupby("time.month") - monthly  # 每个时刻减去它所在月份的平均
 print(anom.dims, anom.shape)
+check = anom.groupby("time.month").mean()  # 距平按月再平均，应该几乎是 0
+print("距平的月平均最大绝对值:", float(abs(check).max()) < 1e-9)
 t0 = {"city": "Beijing", "time": "2026-01-01 15:00"}
 print("北京 1 月 1 日 15 点:", float(temp.sel(t0)), "1 月平均:",
       round(float(monthly.sel(city="Beijing", month=1)), 2), "距平:", round(float(anom.sel(t0)), 2))
