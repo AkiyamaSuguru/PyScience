@@ -177,6 +177,10 @@ print(
     float(one["y"].sel(t=1.0).round(2)),
     "m",
 )
+try:
+    one.sel(t=1.23)  # 1.23 秒不在时间网格上
+except KeyError as err:
+    print("直接 sel(t=1.23)：KeyError:", str(err)[:60], "...")
 near = one.sel(t=1.23, method="nearest")  # 1.23 秒不在网格上，取最近的 1.25 秒
 print("method='nearest' 取到的时刻：", float(near["t"]), " y =", float(near["y"].round(2)), "m")
 
