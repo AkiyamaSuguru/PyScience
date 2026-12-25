@@ -85,6 +85,23 @@ print(
     small_da.sel(hour=12).values.tolist(),
 )
 
+# 变体：广播也按名字。减去每个城市自己的平均（第 10 集）
+daily_np = make_temps().mean("hour").values  # (4, 31)：城市 × 日期
+city_mean = daily_np.mean(axis=1)  # (4,)
+try:
+    daily_np - city_mean  # NumPy 从最后一个轴对齐：31 对 4
+except ValueError as err:
+    print("NumPy 直接相减：ValueError:", err)
+first4 = daily_np[:, :4]  # 只取前 4 天，形状 (4, 4)
+wrong = first4 - first4.mean(axis=1)  # 不报错，但减的是“按列”排的城市平均
+right = first4 - first4.mean(axis=1)[:, None]
+print("只取 4 天时不报错，但结果错了：", not np.allclose(wrong, right))
+daily_da = make_temps().mean("hour").isel(day=slice(0, 4))
+print(
+    "xarray 写 daily - daily.mean('day')，结果和正确答案一样：",
+    bool(np.allclose((daily_da - daily_da.mean("day")).values, right)),
+)
+
 # %% 3. 自动对齐的“意外”和 join="exact"
 section("3. 自动对齐的意外")
 temps = make_temps()  # city × day × hour，4 个城市 1 月的逐小时气温
@@ -117,6 +134,8 @@ print("mean('hour') 以后：", temps.mean("hour").attrs)
 c = xr.DataArray([1.0, 2.0], dims="x", attrs={"units": "degC", "source": "站 A"})
 f = xr.DataArray([3.0, 4.0], dims="x", attrs={"units": "degF", "source": "站 A"})
 print("单位冲突的两个数相加，attrs 剩下：", (c + f).attrs)
+with xr.set_options(keep_attrs=False):
+    print("keep_attrs=False 时，mean('hour') 以后：", temps.mean("hour").attrs)
 
 # %% 5. 理念四：操作按名字进行
 section("5. 操作按名字进行")
