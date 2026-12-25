@@ -28,3 +28,4 @@ scalebar/
 
 # xarray 教程运行时生成的图
 tutorials/xarray/*.png
+tutorials/xarray/ep17_figures/

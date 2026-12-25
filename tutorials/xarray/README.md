@@ -30,6 +30,7 @@ uv run --with xarray python ep13_time_series.py
 uv run --with xarray --with numbagg python ep14_rolling_coarsen.py
 uv run --with xarray --with scipy python ep15_interp_calculus.py
 uv run --with xarray --with scipy python ep16_fitting.py
+uv run --with xarray --with matplotlib python ep17_plotting.py
 ```
 
 或者在已经装好 xarray 的环境里直接 `python ep01_why_xarray.py`。
@@ -55,6 +56,7 @@ uv run --with xarray --with scipy python ep16_fitting.py
 | 第 14 集 | 滑动窗口：rolling、coarsen 与 rolling_exp | [`ep14_rolling_coarsen.py`](ep14_rolling_coarsen.py) |
 | 第 15 集 | 插值、重新索引与微积分 | [`ep15_interp_calculus.py`](ep15_interp_calculus.py) |
 | 第 16 集 | 拟合：polyfit 与 curvefit | [`ep16_fitting.py`](ep16_fitting.py) |
+| 第 17 集 | 绘图：一行出图的 .plot | [`ep17_plotting.py`](ep17_plotting.py) |
 
 ## 示例数据
 
