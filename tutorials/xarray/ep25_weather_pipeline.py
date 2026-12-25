@@ -250,7 +250,8 @@ section("10. 纯 NumPy 对照")
 arr = ds["temperature"].values  # (time: 8760, city: 4)
 arr = np.where(arr < 60, arr, np.nan)  # 第 0 轴是时间，第 1 轴是城市——要自己记住
 day_mean = np.nanmean(arr.reshape(365, 24, 4), axis=1)  # (365, 4)：一天 24 小时，要自己算
-months = pd.date_range("2026-01-01", periods=365, freq="D").month.to_numpy()
+days = pd.date_range("2026-01-01", periods=365, freq="D")
+months = days.month.to_numpy()  # 每一天是几月，也要自己生成
 np_anom = np.empty_like(day_mean)
 for m in range(1, 13):
     rows = months == m  # 这个月的那些天
