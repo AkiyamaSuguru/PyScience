@@ -132,7 +132,8 @@ n = 10000
 t_np = timeit.timeit(lambda: tiny_np + tiny_np, number=n) / n * 1e6
 t_da = timeit.timeit(lambda: tiny_da + tiny_da, number=n) / n * 1e6
 print(
-    f"24 个数相加一次：NumPy 约 {t_np:.1f} 微秒，xarray 约 {t_da:.1f} 微秒，慢 {t_da / t_np:.0f} 倍左右"
+    f"24 个数相加一次：NumPy 约 {t_np:.1f} 微秒，xarray 约 {t_da:.1f} 微秒，"
+    f"慢 {t_da / t_np:.0f} 倍左右"
 )
 big_np = np.random.default_rng(0).normal(size=(100, 100, 1000))
 big_da = xr.DataArray(big_np, dims=("a", "b", "c"))
