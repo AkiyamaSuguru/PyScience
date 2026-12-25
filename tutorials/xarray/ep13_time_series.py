@@ -87,6 +87,10 @@ bj_day = day_mean.sel(city="Beijing").isel(time=slice(0, 3))
 print("北京 1 月 1–3 日 日平均:", bj_day.round(1).values)
 month_mean = temp.resample(time="1ME").mean()  # ME：按月，标签是每月最后一天
 print(month_mean.shape, "标签:", month_mean.time.dt.strftime("%Y-%m-%d").values[:2])
+rain_day = make_weather()["precipitation"].resample(time="1D").sum()  # 降水：每天求总量
+wettest = rain_day.sel(city="Shanghai")
+print("上海雨最多的一天:", wettest.idxmax("time").dt.strftime("%Y-%m-%d").item(),
+      round(float(wettest.max()), 1), "mm")
 by_month = temp.groupby("time.month").mean()
 print("和 groupby('time.month') 数值一样:", bool(np.allclose(month_mean.values, by_month.values)))
 
@@ -102,6 +106,10 @@ bj = temp.sel(city="Beijing", time="2026-03-01")  # 北京 3 月 1 日的 24 个
 lost = bj.drop_sel(time=pd.to_datetime(["2026-03-01 05:00", "2026-03-01 06:00",
                                         "2026-03-01 07:00"]))  # 模拟丢了 3 条记录
 print("丢了以后:", lost.sizes["time"], "条，推断频率:", xr.infer_freq(lost.time))
+step = lost.time.diff("time")  # 相邻两条记录隔了多久
+gap = step.where(step > np.timedelta64(1, "h"), drop=True)
+print("缺口:", gap.time.dt.strftime("%H:%M").values, "之前隔了",
+      (gap / np.timedelta64(1, "h")).values, "小时")
 full = lost.resample(time="1h").asfreq()  # 补回完整的逐小时时间轴，缺的位置是 NaN
 print("补回时间轴:", full.sizes["time"], "条，3–9 点:", full.values[3:10])
 filled = full.interpolate_na("time")  # 按时间线性插值
