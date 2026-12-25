@@ -19,6 +19,8 @@ xarray 只做一件事：给多维数组加上名字、坐标和属性。计算�
 """
 
 # %% 0. 准备
+import warnings
+
 import numpy as np
 import pint_xarray  # noqa: F401  导入后才有 .pint 访问器
 import xarray as xr
@@ -73,6 +75,18 @@ print(
 )  # 坐标背后是 pandas 索引
 print("small.variable 的类型：", type(small.variable).__name__)  # 维度名 + 数据 + attrs，没有坐标
 print("small.attrs：", small.attrs)
+# 随时可以回到下面那一层，也可以再包回来
+arr = small.to_numpy()  # 回到 NumPy
+df = small.to_pandas()  # 回到 pandas（二维时得到 DataFrame）
+back = xr.DataArray(arr, dims=small.dims, coords=small.coords, attrs=small.attrs)  # 再包回去
+print(
+    "to_numpy：",
+    type(arr).__name__,
+    "  to_pandas：",
+    type(df).__name__,
+    "  包回去以后相等：",
+    bool(back.identical(small)),
+)
 
 # %% 2. NamedArray：只有名字的那一层
 section("2. NamedArray")
@@ -108,8 +122,29 @@ section("5. 数组 API 标准")
 print("NumPy 数组有 __array_namespace__：", hasattr(np.ones(3), "__array_namespace__"))
 print("Dask 数组有 __array_namespace__：", hasattr(lazy.data, "__array_namespace__"))
 
-# %% 6. 分工：谁负责什么
-section("6. 分工")
+# %% 6. 常见坑
+section("6. 常见坑")
+try:
+    q + 1  # 带单位的数组加一个没有单位的数
+except Exception as err:
+    print("坑 1：", type(err).__name__, ":", err)
+print("改成先 dequantify 再加：", float((q.pint.dequantify() + 1).isel(city=0, day=0, hour=0)))
+with warnings.catch_warnings(record=True) as caught:
+    warnings.simplefilter("always")
+    raw = q.values  # 取出普通数组，单位被扔掉
+print(
+    "坑 2：q.values 是",
+    type(raw).__name__,
+    "，警告：",
+    caught[0].category.__name__ if caught else "无",
+)
+try:
+    na.sel(city="Beijing")
+except AttributeError as err:
+    print("坑 3：AttributeError:", err)
+
+# %% 7. 分工：谁负责什么
+section("7. 分工")
 fine = temps.sel(city="Beijing", day=1).interp(hour=np.arange(0, 23.5, 0.5))  # 插值用的是 SciPy
 print("插值以后的点数：", fine.sizes["hour"], "（interp 内部调用 SciPy）")
 roles = {
