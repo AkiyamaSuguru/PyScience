@@ -41,6 +41,7 @@ uv run --with xarray --with netCDF4 --with zarr python ep24_datatree.py
 uv run --with xarray --with matplotlib --with netCDF4 python ep25_weather_pipeline.py
 uv run --with xarray --with bottleneck --with matplotlib python ep26_scores_analysis.py
 uv run --with xarray --with matplotlib --with netCDF4 --with dask python ep27_projectile_sweep.py
+uv run --with xarray python ep28_design_review.py
 ```
 
 或者在已经装好 xarray 的环境里直接 `python ep01_why_xarray.py`。
@@ -77,6 +78,7 @@ uv run --with xarray --with matplotlib --with netCDF4 --with dask python ep27_pr
 | 第 25 集 | 实战一：城市天气一年全流程 | [`ep25_weather_pipeline.py`](ep25_weather_pipeline.py) |
 | 第 26 集 | 实战二：两个班级的多次考试成绩分析 | [`ep26_scores_analysis.py`](ep26_scores_analysis.py) |
 | 第 27 集 | 实战三：抛体运动的参数扫描 | [`ep27_projectile_sweep.py`](ep27_projectile_sweep.py) |
+| 第 28 集 | 回望设计哲学（上）：名字、标签与对齐 | [`ep28_design_review.py`](ep28_design_review.py) |
 
 ## 示例数据
 
