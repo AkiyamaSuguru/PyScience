@@ -26,6 +26,7 @@ uv run --with xarray python ep09_combine.py
 uv run --with xarray python ep10_broadcast_align.py
 uv run --with xarray python ep11_reduce_weight_cumulative.py
 uv run --with xarray python ep12_groupby.py
+uv run --with xarray python ep13_time_series.py
 ```
 
 或者在已经装好 xarray 的环境里直接 `python ep01_why_xarray.py`。
@@ -47,6 +48,7 @@ uv run --with xarray python ep12_groupby.py
 | 第 10 集 | 按名字广播与自动对齐 | [`ep10_broadcast_align.py`](ep10_broadcast_align.py) |
 | 第 11 集 | 归约、加权与累积 | [`ep11_reduce_weight_cumulative.py`](ep11_reduce_weight_cumulative.py) |
 | 第 12 集 | groupby 与 Grouper：拆分—应用—合并 | [`ep12_groupby.py`](ep12_groupby.py) |
+| 第 13 集 | 时间序列：datetime 坐标、.dt 与 resample | [`ep13_time_series.py`](ep13_time_series.py) |
 
 ## 示例数据
 
