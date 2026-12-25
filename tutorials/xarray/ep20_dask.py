@@ -114,6 +114,7 @@ x = xr.DataArray(np.arange(8.0), dims="x")  # 0, 1, ..., 7
 c = x.chunk({"x": 4})  # 切成两块，每块 4 个
 print(c)
 print("chunks:", c.chunks, "| chunksizes:", dict(c.chunksizes))
+print("每块 3 个:", x.chunk({"x": 3}).chunks)  # 不能整除时，最后一块小一点
 total = (c + 1).sum()  # 只记下“加 1 再求和”，还没算
 print(total)
 print("计算图里的任务数:", len(total.__dask_graph__()))
@@ -147,6 +148,8 @@ print(f"Dask:  每年一块，单线程 {sec_1:.2f} s, 峰值 {peak_1:.0f} MB")
 section("4. .values 的陷阱")
 d = xr.open_dataset(big_path, chunks={"time": 8760})
 print(d["temp"].data)
+block = d["temp"].data
+print(f"每块 {np.prod(block.chunksize) * block.dtype.itemsize / 1e6:.0f} MB")
 m = d["temp"].mean("time")  # 惰性
 for k in range(2):
     start = time.perf_counter()
