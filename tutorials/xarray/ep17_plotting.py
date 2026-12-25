@@ -152,6 +152,10 @@ print("返回:", type(fg).__name__, "| 小图:", fg.axs.shape)
 save("06_facet")
 fg = by_day.plot(col="city", col_wrap=2, sharey=False)  # 每张小图用自己的 y 轴范围
 save("06_facet_free")
+three = temps.isel(day=[0, 1, 2])  # 只取前 3 天：(city, day: 3, hour)
+fg = three.plot.line(x="hour", hue="city", col="day")  # col 和 hue 一起用
+print("col + hue 小图:", fg.axs.shape, [ax.get_title() for ax in fg.axs.flat])
+save("06_col_hue")
 
 # %% 7. 两个变量画在一起
 section("7. 两个变量")
