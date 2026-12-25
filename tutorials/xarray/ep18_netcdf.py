@@ -122,6 +122,7 @@ with xr.open_dataset(OUT / "weather_int16.nc") as w:
     print("最大误差:", round(float(abs(t - weather["temperature"]).max()), 3))
 with xr.open_dataset(OUT / "weather_int16.nc", decode_cf=False) as raw:  # 不解码
     print("文件里原样存的:", raw["temperature"].dtype, raw["temperature"].values[:3, 0])
+    print("时间原样存的:", raw["time"].values[:3], raw["time"].attrs["units"])  # CF 约定的时间写法
 print("原始数据:", weather["temperature"].values[:3, 0])
 
 # %% 6. 打开大文件几乎不占内存
