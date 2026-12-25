@@ -42,6 +42,7 @@ uv run --with xarray --with matplotlib --with netCDF4 python ep25_weather_pipeli
 uv run --with xarray --with bottleneck --with matplotlib python ep26_scores_analysis.py
 uv run --with xarray --with matplotlib --with netCDF4 --with dask python ep27_projectile_sweep.py
 uv run --with xarray python ep28_design_review.py
+uv run --with xarray --with dask --with pint-xarray --with scipy python ep29_ecosystem.py
 ```
 
 或者在已经装好 xarray 的环境里直接 `python ep01_why_xarray.py`。
@@ -79,6 +80,7 @@ uv run --with xarray python ep28_design_review.py
 | 第 26 集 | 实战二：两个班级的多次考试成绩分析 | [`ep26_scores_analysis.py`](ep26_scores_analysis.py) |
 | 第 27 集 | 实战三：抛体运动的参数扫描 | [`ep27_projectile_sweep.py`](ep27_projectile_sweep.py) |
 | 第 28 集 | 回望设计哲学（上）：名字、标签与对齐 | [`ep28_design_review.py`](ep28_design_review.py) |
+| 第 29 集 | 回望设计哲学（下）：xarray 在科学 Python 生态中的位置 | [`ep29_ecosystem.py`](ep29_ecosystem.py) |
 
 ## 示例数据
 
