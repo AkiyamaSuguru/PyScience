@@ -38,6 +38,7 @@ uv run --with xarray --with dask python ep21_apply_ufunc.py
 uv run --with xarray --with pint-xarray --with cf_xarray python ep22_accessor.py
 uv run --with xarray --with scipy python ep23_indexes.py
 uv run --with xarray --with netCDF4 --with zarr python ep24_datatree.py
+uv run --with xarray --with matplotlib --with netCDF4 python ep25_weather_pipeline.py
 ```
 
 或者在已经装好 xarray 的环境里直接 `python ep01_why_xarray.py`。
@@ -71,6 +72,7 @@ uv run --with xarray --with netCDF4 --with zarr python ep24_datatree.py
 | 第 22 集 | 扩展 xarray：自定义 accessor 与生态 | [`ep22_accessor.py`](ep22_accessor.py) |
 | 第 23 集 | 灵活索引：MultiIndex、RangeIndex 与自定义 Index | [`ep23_indexes.py`](ep23_indexes.py) |
 | 第 24 集 | DataTree：层级组织的数据 | [`ep24_datatree.py`](ep24_datatree.py) |
+| 第 25 集 | 实战一：城市天气一年全流程 | [`ep25_weather_pipeline.py`](ep25_weather_pipeline.py) |
 
 ## 示例数据
 
