@@ -286,7 +286,8 @@ section("6. cf_xarray")
 import cf_xarray  # noqa: E402,F401  导入后 Dataset 就多了 .cf
 
 ds = weather.copy()
-ds["temperature"].attrs["standard_name"] = "air_temperature"  # CF 约定里的标准名
+temp = ds["temperature"]  # 取出来的变量和 ds 里的共用同一份 attrs
+temp.attrs["standard_name"] = "air_temperature"  # CF 约定里的标准名
 print("按标准名找到的变量:", ds.cf["air_temperature"].name)
 print("标准名列表:", ds.cf.standard_names)
 
