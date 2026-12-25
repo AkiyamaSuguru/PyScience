@@ -18,6 +18,7 @@ PyScience · xarray 系列 第 23 集：灵活索引（set_xindex、MultiIndex�
 """
 
 # %% 0. 准备
+import time
 import tracemalloc
 
 import numpy as np
@@ -103,6 +104,11 @@ print("没建索引时 sel(season='冬'):", dict(winter.sizes))
 w2 = weather.set_xindex("season")  # 建一个长期的索引
 print("建索引后:", list(w2.xindexes), type(w2.xindexes["season"]).__name__)
 print("sel(season='冬'):", dict(w2.sel(season="冬").sizes))
+for label, obj in [("临时建索引", weather), ("建好的索引", w2)]:
+    t0 = time.perf_counter()
+    for _ in range(200):  # 重复选 200 次，取平均（每台电脑会不同）
+        obj.sel(season="冬")
+    print(f"{label}: 每次 sel 平均 {(time.perf_counter() - t0) * 1000 / 200:.2f} 毫秒")
 w3 = w2.drop_indexes("season")
 print("drop_indexes 以后，索引:", list(w3.xindexes), "| season 还是坐标:", "season" in w3.coords)
 
