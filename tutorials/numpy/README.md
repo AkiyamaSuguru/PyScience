@@ -25,6 +25,7 @@ uv run --with numpy python ep07_creating_arrays.py
 uv run --with numpy python ep08_indexing_slicing.py
 uv run --with numpy python ep09_boolean_masks.py
 uv run --with numpy python ep10_fancy_indexing.py
+uv run --with numpy python ep11_shape_axis.py
 ```
 
 或者在已经装好 NumPy 的环境里直接 `python ep01_why_numpy.py`。
@@ -44,6 +45,7 @@ uv run --with numpy python ep10_fancy_indexing.py
 | 第 8 集 | 基本索引与切片 | [`ep08_indexing_slicing.py`](ep08_indexing_slicing.py) |
 | 第 9 集 | 布尔索引与条件：用掩码挑数据 | [`ep09_boolean_masks.py`](ep09_boolean_masks.py) |
 | 第 10 集 | 花式索引：用数组当下标 | [`ep10_fancy_indexing.py`](ep10_fancy_indexing.py) |
+| 第 11 集 | 形状变换与 axis 的真正含义 | [`ep11_shape_axis.py`](ep11_shape_axis.py) |
 
 ## 示例数据
 
