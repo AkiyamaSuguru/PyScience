@@ -19,6 +19,7 @@ uv run --with numpy python ep01_why_numpy.py
 uv run --with numpy python ep02_design_philosophy.py
 uv run --with numpy python ep03_ndarray_anatomy.py
 uv run --with numpy python ep04_dtype.py
+uv run --with numpy python ep05_strides.py
 ```
 
 或者在已经装好 NumPy 的环境里直接 `python ep01_why_numpy.py`。
@@ -32,6 +33,7 @@ uv run --with numpy python ep04_dtype.py
 | 第 2 集 | 设计哲学初见：内存、类型、整体运算与广播 | [`ep02_design_philosophy.py`](ep02_design_philosophy.py) |
 | 第 3 集 | ndarray 解剖：shape、ndim、size、dtype 与 nbytes | [`ep03_ndarray_anatomy.py`](ep03_ndarray_anatomy.py) |
 | 第 4 集 | dtype：数字在内存里长什么样 | [`ep04_dtype.py`](ep04_dtype.py) |
+| 第 5 集 | 内存布局与 strides：多维数组怎么摆进一维内存 | [`ep05_strides.py`](ep05_strides.py) |
 
 ## 示例数据
 
