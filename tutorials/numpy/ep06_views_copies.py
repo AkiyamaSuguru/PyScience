@@ -99,6 +99,7 @@ try:
 except ValueError as e:
     print(f"{type(e).__name__}: {e}")
 
+
 # %% [15] 函数里改了切片，调用者的数据也变了
 def add_bonus(s):
     s[:, 0] += 10
@@ -108,6 +109,7 @@ scores = make_scores()
 print(scores[:, 0])
 add_bonus(scores)
 print(scores[:, 0])
+
 
 # %% [16] 安全的写法：函数里先 copy
 def add_bonus_safe(s):
