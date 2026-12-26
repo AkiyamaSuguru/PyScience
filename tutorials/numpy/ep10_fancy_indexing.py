@@ -9,12 +9,24 @@ PyScience · NumPy 系列 第 10 集：花式索引：用数组当下标
 
 运行：在本文件夹里 ``uv run --with numpy python ep10_fancy_indexing.py``
 （NumPy 2.5.5，Python 3.12 及以上）。
-所有示例只用模拟数据。``# %%`` 把代码分成单元，可以在 VS Code、PyCharm 或 Jupyter 里逐段运行。
+本文件自包含：数据都在代码里直接写出，不依赖其他文件。
+``# %%`` 把代码分成单元，可以在 VS Code、PyCharm 或 Jupyter 里逐段运行，
+也可以逐格复制进 Jupyter 笔记本。
 """
 
-# %% [1] 导入
+# %% [1] 导入 NumPy，敲出成绩表
 import numpy as np
-from pyscience_np_data import make_scores
+
+scores = np.array(
+    [
+        [86, 70, 64],
+        [72, 64, 82],
+        [81, 78, 82],
+        [80, 62, 73],
+        [72, 67, 69],
+    ]
+)
+print(scores)
 
 # %% [2] 一维：用列表当下标
 x = np.arange(10, 20)
@@ -28,7 +40,6 @@ print(x[idx])
 print(x[idx].shape)
 
 # %% [4] 二维：挑行、挑列、重排
-scores = make_scores()
 print(scores[[0, 2]])
 print(scores[:, [2, 0]])
 
@@ -116,3 +127,8 @@ try:
     picked = scores[[0, 5]]
 except IndexError as e:
     print(f"{type(e).__name__}: {e}")
+
+# %% [22] 练一练：先想结果，再运行
+print(scores[[1, 3], [0, 2]])
+print(scores[np.ix_([1, 3], [0, 2])])
+print(scores[[4, 4, 0]].shape)
