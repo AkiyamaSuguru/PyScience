@@ -22,6 +22,7 @@ uv run --with numpy python ep04_dtype.py
 uv run --with numpy python ep05_strides.py
 uv run --with numpy python ep06_views_copies.py
 uv run --with numpy python ep07_creating_arrays.py
+uv run --with numpy python ep08_indexing_slicing.py
 ```
 
 或者在已经装好 NumPy 的环境里直接 `python ep01_why_numpy.py`。
@@ -38,6 +39,7 @@ uv run --with numpy python ep07_creating_arrays.py
 | 第 5 集 | 内存布局与 strides：多维数组怎么摆进一维内存 | [`ep05_strides.py`](ep05_strides.py) |
 | 第 6 集 | 视图与副本：改了 b，a 为什么也变了 | [`ep06_views_copies.py`](ep06_views_copies.py) |
 | 第 7 集 | 创建数组：从零、从规律、从已有数据 | [`ep07_creating_arrays.py`](ep07_creating_arrays.py) |
+| 第 8 集 | 基本索引与切片 | [`ep08_indexing_slicing.py`](ep08_indexing_slicing.py) |
 
 ## 示例数据
 
