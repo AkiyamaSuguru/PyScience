@@ -95,13 +95,21 @@ print(np.where(scores < 70, 70, scores))
 print(np.where(scores >= 80, "A", "-"))
 
 # %% [15] np.select：分成多档
-grade = np.select([scores >= 80, scores >= 70], ["A", "B"], default="C")
+grade = np.select(
+    [scores >= 80, scores >= 70],
+    ["A", "B"],
+    default="C",
+)
 print(grade)
 for g in ["A", "B", "C"]:
     print(g, np.count_nonzero(grade == g))
 
 # %% [16] 条件的顺序很重要：先满足的先算
-wrong = np.select([scores >= 70, scores >= 80], ["B", "A"], default="C")
+wrong = np.select(
+    [scores >= 70, scores >= 80],
+    ["B", "A"],
+    default="C",
+)
 print(np.count_nonzero(wrong == "A"))
 
 # %% [17] np.clip：把数值夹在一个范围里
