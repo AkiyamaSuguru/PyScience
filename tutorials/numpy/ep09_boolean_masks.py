@@ -5,20 +5,30 @@ PyScience · NumPy 系列 第 9 集：布尔索引与条件：用掩码挑数据
 本集讲布尔索引与条件：比较运算得到布尔数组（掩码），用 a[mask] 取值和赋值，
 用 &、|、~ 组合条件（必须加括号），count_nonzero、any、all 统计，np.nonzero 找位置，
 np.where、np.select、np.clip 按条件替换和分档。示例是 5 名学生 3 门课的成绩 scores
-和 4 个城市 1 月逐小时气温 temps。
+和小气温表 temps（2 个城市 × 3 天 × 4 个时刻），数据都在代码里直接写出。
 
 运行：在本文件夹里 ``uv run --with numpy python ep09_boolean_masks.py``
 （NumPy 2.5.5，Python 3.12 及以上）。
-所有示例只用模拟数据。``# %%`` 把代码分成单元，可以在 VS Code、PyCharm 或 Jupyter 里逐段运行。
+本文件自包含：数据都在代码里直接写出，不依赖其他文件。
+``# %%`` 把代码分成单元，可以在 VS Code、PyCharm 或 Jupyter 里逐段运行，
+也可以逐格复制进 Jupyter 笔记本。
 """
 
-# %% [1] 导入
+# %% [1] 导入 NumPy，敲出成绩表
 import numpy as np
-from pyscience_np_data import make_scores, make_scores_all, make_temps
+
+scores = np.array(
+    [
+        [86, 70, 64],
+        [72, 64, 82],
+        [81, 78, 82],
+        [80, 62, 73],
+        [72, 67, 69],
+    ]
+)
+print(scores)
 
 # %% [2] 比较运算得到布尔数组
-scores = make_scores()
-print(scores)
 mask = scores < 70
 print(mask)
 print(mask.dtype, mask.shape)
@@ -105,8 +115,15 @@ except IndexError as e:
     print(f"{type(e).__name__}: {e}")
 
 # %% [19] 常见的坑：NaN 和谁比都是 False
-all_scores, students, subjects = make_scores_all()
-math = all_scores[:, 1, :]
+math = np.array(
+    [
+        [70, 75, np.nan],
+        [64, 68, 71],
+        [78, np.nan, 80],
+        [62, 66, 69],
+        [67, 72, 74],
+    ]
+)
 print(math)
 print(np.nan < 0, np.nan == np.nan)
 lt = np.count_nonzero(math < 70)
@@ -115,17 +132,22 @@ print(lt, ge)
 print(np.count_nonzero(np.isnan(math)))
 
 # %% [20] 实战：哪些时刻在 0 度以下
-temps, city, day, hour = make_temps()
+temps = np.array(
+    [
+        [[-6.2, -7.5, 0.9, -2.8], [-6.3, -8.0, 1.5, -2.1], [-4.8, -6.1, 2.7, -0.9]],
+        [[12.1, 11.4, 18.6, 15.2], [12.8, 12.0, 19.3, 15.9], [11.5, 10.9, 17.8, 14.6]],
+    ]
+)
 freezing = temps < 0
 print(np.count_nonzero(freezing, axis=(1, 2)))
-print(freezing[1].any(axis=1).sum())
+print(freezing[0].any(axis=1).sum())
 
-# %% [21] 哈尔滨零下时刻的平均气温
-harbin = temps[3]
-print(harbin[harbin < 0].mean().round(1))
-print(harbin[harbin < 0].shape)
+# %% [21] 北京零下时刻的平均气温
+beijing = temps[0]
+print(beijing[beijing < 0].mean().round(1))
+print(beijing[beijing < 0].shape)
 
 # %% [22] 想保留形状：用 np.where 填 NaN
 cold = np.where(temps < 0, temps, np.nan)
 print(cold.shape)
-print(np.nanmean(cold[3]).round(1))
+print(np.nanmean(cold[0]).round(1))
