@@ -4,33 +4,51 @@ PyScience · NumPy 系列 第 6 集：视图与副本：改了 b，a 为什么�
 
 本集分清视图和副本：哪些操作和原数组共用内存（视图），哪些会复制一份（副本），
 怎样用 np.shares_memory 判断，.copy() 怎样避免意外修改，
-以及 NumPy 2 里 np.array(copy=False) 和 np.asarray 的区别。示例是 5 名学生 3 门课的成绩 scores。
+以及 NumPy 2 里 np.array(copy=False) 和 np.asarray 的区别。示例是 5 名学生 3 门课的成绩 scores，
+数据在代码里直接写出，fresh_scores() 每次返回一张新的成绩表。
 
 运行：在本文件夹里 ``uv run --with numpy python ep06_views_copies.py``
 （NumPy 2.5.5，Python 3.12 及以上）。
-所有示例只用模拟数据。``# %%`` 把代码分成单元，可以在 VS Code、PyCharm 或 Jupyter 里逐段运行。
+本文件自包含：数据都在代码里直接写出，不依赖其他文件。
+``# %%`` 把代码分成单元，可以在 VS Code、PyCharm 或 Jupyter 里逐段运行，
+也可以逐格复制进 Jupyter 笔记本。
 """
 
-# %% [1] 导入
+# %% [1] 一个造成绩表的小函数
 import numpy as np
-from pyscience_np_data import make_scores
+
+
+def fresh_scores():
+    return np.array(
+        [
+            [86, 70, 64],
+            [72, 64, 82],
+            [81, 78, 82],
+            [80, 62, 73],
+            [72, 67, 69],
+        ]
+    )
+
+
+scores = fresh_scores()
+print(scores)
 
 # %% [2] 切出数学这一列，加 5 分
-scores = make_scores()
+scores = fresh_scores()
 print(scores[:, 1])
 math = scores[:, 1]
 math += 5
 print(scores[:, 1])
 
 # %% [3] 换个写法：math = math + 5
-scores = make_scores()
+scores = fresh_scores()
 math = scores[:, 1]
 math = math + 5
 print(scores[:, 1])
 print(np.shares_memory(scores, math))
 
 # %% [4] 想改原表：直接对切片赋值
-scores = make_scores()
+scores = fresh_scores()
 scores[:, 1] = scores[:, 1] + 5
 print(scores[:, 1])
 
@@ -47,14 +65,14 @@ part[0] = 100
 print(arr)
 
 # %% [7] 视图：共用同一块内存
-scores = make_scores()
+scores = fresh_scores()
 math = scores[:, 1]
 print(np.shares_memory(scores, math))
 print(math.strides, scores.strides)
 print(scores.flags.owndata, math.flags.owndata)
 
 # %% [8] 要独立的一份：.copy()
-scores = make_scores()
+scores = fresh_scores()
 math = scores[:, 1].copy()
 math += 5
 print(scores[:, 1])
@@ -105,7 +123,7 @@ def add_bonus(s):
     s[:, 0] += 10
 
 
-scores = make_scores()
+scores = fresh_scores()
 print(scores[:, 0])
 add_bonus(scores)
 print(scores[:, 0])
@@ -118,7 +136,7 @@ def add_bonus_safe(s):
     return s
 
 
-scores = make_scores()
+scores = fresh_scores()
 new = add_bonus_safe(scores)
 print(scores[:, 0])
 print(new[:, 0])
