@@ -18,6 +18,7 @@ cd tutorials/numpy
 uv run --with numpy python ep01_why_numpy.py
 uv run --with numpy python ep02_design_philosophy.py
 uv run --with numpy python ep03_ndarray_anatomy.py
+uv run --with numpy python ep04_dtype.py
 ```
 
 或者在已经装好 NumPy 的环境里直接 `python ep01_why_numpy.py`。
@@ -30,6 +31,7 @@ uv run --with numpy python ep03_ndarray_anatomy.py
 | 第 1 集 | 列表不够用：为什么需要 NumPy | [`ep01_why_numpy.py`](ep01_why_numpy.py) |
 | 第 2 集 | 设计哲学初见：内存、类型、整体运算与广播 | [`ep02_design_philosophy.py`](ep02_design_philosophy.py) |
 | 第 3 集 | ndarray 解剖：shape、ndim、size、dtype 与 nbytes | [`ep03_ndarray_anatomy.py`](ep03_ndarray_anatomy.py) |
+| 第 4 集 | dtype：数字在内存里长什么样 | [`ep04_dtype.py`](ep04_dtype.py) |
 
 ## 示例数据
 
