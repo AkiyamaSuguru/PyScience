@@ -9,42 +9,48 @@ PyScience · NumPy 系列 第 5 集：内存布局与 strides：多维数组怎�
 
 运行：在本文件夹里 ``uv run --with numpy python ep05_strides.py``
 （NumPy 2.5.5，Python 3.12 及以上）。
-所有示例只用模拟数据。``# %%`` 把代码分成单元，可以在 VS Code、PyCharm 或 Jupyter 里逐段运行。
+本文件自包含：数据都在代码里直接写出，不依赖其他文件。
+``# %%`` 把代码分成单元，可以在 VS Code、PyCharm 或 Jupyter 里逐段运行，
+也可以逐格复制进 Jupyter 笔记本。
 """
 
-# %% [1] 导入
-import timeit
-
+# %% [1] 导入 NumPy，造一个 3 行 4 列的数组
 import numpy as np
 
-# %% [2] 一个 3 行 4 列的数组
 a = np.arange(12, dtype=np.int64).reshape(3, 4)
 print(a)
 print(a.strides)
 
-# %% [3] 手算 a[2, 1] 的字节偏移
+# %% [2] 手算 a[2, 1] 的字节偏移
 offset = 2 * a.strides[0] + 1 * a.strides[1]
 print(offset, offset // a.itemsize)
 print(a[2, 1], a.ravel()[9])
 
-# %% [4] 三维数组的 strides
+# %% [3] 三维数组的 strides
 t = np.arange(24).reshape(2, 3, 4)
 print(t.strides)
 
-# %% [5] reshape 按 C 序重新解读
+# %% [4] reshape 按 C 序重新解读
 r = a.reshape(4, 3)
 print(r)
 print(r.strides, np.shares_memory(a, r))
 
-# %% [6] F 序：列优先
+# %% [5] F 序：列优先
 f = np.asfortranarray(a)
 print(f.strides)
 print(a.ravel(order="C"))
 print(a.ravel(order="F"))
 
-# %% [7] flags：连续不连续
+# %% [6] flags：连续不连续
 print(a.flags["C_CONTIGUOUS"], a.flags["F_CONTIGUOUS"])
 print(f.flags["C_CONTIGUOUS"], f.flags["F_CONTIGUOUS"])
+
+# %% [7] 动手算一算：三维和 F 序
+off = 1 * t.strides[0] + 2 * t.strides[1] + 3 * t.strides[2]
+print(off, off // t.itemsize, t[1, 2, 3])
+off_f = 2 * f.strides[0] + 1 * f.strides[1]
+k = off_f // f.itemsize
+print(off_f, k, f[2, 1], a.ravel(order="F")[k])
 
 # %% [8] 转置：只把 strides 对调
 print(a.T.strides)
@@ -72,6 +78,8 @@ print(c.strides, c.flags["C_CONTIGUOUS"])
 print(np.shares_memory(a, c))
 
 # %% [13] 按行遍历 vs 按列遍历
+import timeit
+
 big = np.random.default_rng(2026).random((4000, 4000))
 
 
