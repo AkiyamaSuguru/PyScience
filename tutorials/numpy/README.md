@@ -16,6 +16,7 @@ ufunc、归约、线性代数、随机数、FFT、文件读写和性能，最后
 ```bash
 cd tutorials/numpy
 uv run --with numpy python ep01_why_numpy.py
+uv run --with numpy python ep02_design_philosophy.py
 ```
 
 或者在已经装好 NumPy 的环境里直接 `python ep01_why_numpy.py`。
@@ -26,6 +27,7 @@ uv run --with numpy python ep01_why_numpy.py
 | 集 | 标题 | 代码 |
 | --- | --- | --- |
 | 第 1 集 | 列表不够用：为什么需要 NumPy | [`ep01_why_numpy.py`](ep01_why_numpy.py) |
+| 第 2 集 | 设计哲学初见：内存、类型、整体运算与广播 | [`ep02_design_philosophy.py`](ep02_design_philosophy.py) |
 
 ## 示例数据
 
