@@ -1,0 +1,39 @@
+# PyScience · NumPy 系列 配套代码
+
+NumPy 系列是 PyScience 的子系列视频教程：从 ndarray 在内存里怎么存讲起，经过创建与索引、广播、
+ufunc、归约、线性代数、随机数、FFT、文件读写和性能，最后带着实战经验回头再看 NumPy 的设计哲学。
+它也是 [xarray 系列](../xarray/) 的“前传”。这里放每一集视频里演示的全部代码。
+
+- 所有示例只用简单的模拟数据（城市气温、成绩、简单函数这类不需要专业背景的数据），由 `pyscience_np_data.py`
+  按固定随机种子生成，每次运行结果完全相同；气温和成绩与 xarray 系列的数据数值完全一致；
+- 代码在 **NumPy 2.5.5**（Python 3.13）上实际运行过，视频里的数字都是真实输出（计时结果和电脑有关）；
+- NumPy 2.5 需要 Python 3.12 及以上。
+
+## 运行
+
+在本文件夹里运行（每一集都是一个独立的脚本）：
+
+```bash
+cd tutorials/numpy
+uv run --with numpy python ep01_why_numpy.py
+```
+
+或者在已经装好 NumPy 的环境里直接 `python ep01_why_numpy.py`。
+脚本里的 `# %%` 把代码分成单元，可以在 VS Code、PyCharm 或 Jupyter 里逐段运行。
+
+## 分集
+
+| 集 | 标题 | 代码 |
+| --- | --- | --- |
+| 第 1 集 | 列表不够用：为什么需要 NumPy | [`ep01_why_numpy.py`](ep01_why_numpy.py) |
+
+## 示例数据
+
+| 函数 | 内容 |
+| --- | --- |
+| `make_tiny()` | 0 到 23 的迷你整数数组，形状 (2, 3, 4)，与 xarray 系列第 1 集的迷你例子相同 |
+| `make_temps()` | 4 个城市 1 月份逐小时气温 (4, 31, 24)，单位 °C，以及 city、day、hour 三个数组 |
+| `make_scores()` | A 班 5 名学生第 1 次考试 3 门课的成绩，(5, 3) 整数数组 |
+| `make_scores_all()` | 两个班 10 名学生 × 3 门课 × 3 次考试的成绩 (10, 3, 3)，缺考为 NaN |
+
+后续各集用到的其他数据会陆续加入 `pyscience_np_data.py`。

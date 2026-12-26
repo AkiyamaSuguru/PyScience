@@ -102,6 +102,7 @@ Windows 用户可以直接下载打包好的 `PyScience-SEM.exe`（见仓库的 
 
 ## 视频教程配套代码
 
+- [tutorials/numpy/](tutorials/numpy/)：**NumPy 系列**，从 ndarray 的内存布局讲到广播、线性代数、FFT 和性能，每集一个可直接运行的脚本，只用模拟数据；是 xarray 系列的“前传”。
 - [tutorials/xarray/](tutorials/xarray/)：**xarray 系列**，从 NumPy、pandas 出发讲清 xarray，每集一个可直接运行的脚本，只用模拟数据。
 
 ## 仓库结构
@@ -123,6 +124,7 @@ PyScience/
 ├── tests/                   # pytest 测试（用合成的 SEM TIFF，不需要真实数据）
 ├── examples/                # marimo 示例笔记本
 ├── tutorials/               # 视频教程配套代码（只用模拟数据）
+│   ├── numpy/               # NumPy 系列：每集一个脚本 + 简单示例数据生成器
 │   └── xarray/              # xarray 系列：每集一个脚本 + 简单示例数据生成器
 ├── docs/                    # 使用说明、打包说明、新增工具的约定
 ├── packaging/               # 打包 exe 的入口脚本
