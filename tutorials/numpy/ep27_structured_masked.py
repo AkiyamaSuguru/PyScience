@@ -8,7 +8,7 @@ PyScience · NumPy 系列 第 27 集：结构化数组与掩码数组：NumPy �
 用掩码数组标出缺考，求平均时自动跳过；masked_invalid、二维掩码数组、filled 和 compressed；
 转成普通数组会丢掉掩码；np.char.chararray 在 NumPy 2.5 起已弃用。
 
-运行：在本文件夹里 ``uv run --with numpy python ep27_structured_masked.py``
+运行：在本文件夹里 ``uv run --with numpy --with pandas python ep27_structured_masked.py``
 （NumPy 2.5.5，Python 3.12 及以上）。
 本文件自包含：数据都在代码里直接写出，不依赖其他文件。
 ``# %%`` 把代码分成单元，可以在 VS Code、PyCharm 或 Jupyter 里逐段运行，
