@@ -4,11 +4,11 @@ PyScience · NumPy 系列 第 27 集：结构化数组与掩码数组：NumPy �
 
 本集讲结构化数组与掩码数组：普通数组混放文字和数字时全部变成字符串；
 用结构化 dtype（字段名 + 类型）存学生的姓名、班级和三科成绩，按字段取值、筛选、求和、按字段排序；
-字段是视图；从 CSV 文件读成结构化数组；和 pandas DataFrame 的写法对比；
+字段是视图；从 CSV 文件读成结构化数组；按班级求平均（循环写法和 np.unique + np.bincount 写法）；
 用掩码数组标出缺考，求平均时自动跳过；masked_invalid、二维掩码数组、filled 和 compressed；
 转成普通数组会丢掉掩码；np.char.chararray 在 NumPy 2.5 起已弃用。
 
-运行：在本文件夹里 ``uv run --with numpy --with pandas python ep27_structured_masked.py``
+运行：在本文件夹里 ``uv run --with numpy python ep27_structured_masked.py``
 （NumPy 2.5.5，Python 3.12 及以上）。
 本文件自包含：数据都在代码里直接写出，不依赖其他文件。
 ``# %%`` 把代码分成单元，可以在 VS Code、PyCharm 或 Jupyter 里逐段运行，
@@ -112,12 +112,13 @@ print(r["math"])
 for c in ["A", "B"]:
     print(c, s["math"][s["cls"] == c].mean())
 
-# %% [14] 同样的数据用 pandas
-import pandas as pd
-
-df = pd.DataFrame(s)
-print(df.head(3))
-print(df.groupby("cls")["math"].mean())
+# %% [14] 不写循环：unique + bincount
+cls_names, idx = np.unique(s["cls"], return_inverse=True)
+print(cls_names, idx)
+total = np.bincount(idx, weights=s["math"])
+count = np.bincount(idx)
+print(total, count)
+print(total / count)
 
 # %% [15] 缺考记成 -1：平均分错了
 x = np.array([85, -1, 90, 58, -1])
