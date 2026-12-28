@@ -122,7 +122,7 @@ print(table[:3, :5])
 print(table[8, 8])
 
 # %% [22] 函数收到的是整组下标，不是一个数
-np.fromfunction(lambda i, j: print(i.shape, j.shape) or i, (2, 3))
+_ = np.fromfunction(lambda i, j: print(i.shape, j.shape) or i, (2, 3))
 
 # %% [23] 常见报错：在函数里写 if
 try:
