@@ -2,9 +2,10 @@
 """
 PyScience · NumPy 系列 第 11 集：形状变换与 axis 的真正含义
 
-本集讲形状变换与 axis：reshape（含 -1）按内存顺序重新分组，数据顺序不变；reshape 和转置的区别；
-ravel 与 flatten；transpose、.T、swapaxes、moveaxis 调换维度顺序；expand_dims、None、squeeze
-增减长度为 1 的维；把 axis 理解为“沿着哪一维走、哪一维被压掉”，以及 keepdims。
+本集讲形状变换与 axis：reshape（含 -1）按 C 顺序（行优先）重新分组，数据顺序不变；
+reshape 和转置的区别；ravel 与 flatten；transpose、.T、swapaxes、moveaxis 调换维度顺序；
+expand_dims、None、squeeze 增减长度为 1 的维；
+把 axis 理解为“沿着哪一维走、哪一维被压掉”，以及 keepdims。
 示例是 np.arange 和直接敲出来的小气温表 temps（2 个城市 × 3 天 × 4 个时刻）。
 
 运行：在本文件夹里 ``uv run --with numpy python ep11_shape_axis.py``
@@ -87,7 +88,7 @@ temps = np.array(
 )
 print(temps.shape)
 
-# %% [13] 改成“城市 × 整月逐小时”
+# %% [13] 改成“城市 × 全部时刻”
 flat = temps.reshape(2, -1)
 print(flat.shape)
 print(temps[0, 1, :3])

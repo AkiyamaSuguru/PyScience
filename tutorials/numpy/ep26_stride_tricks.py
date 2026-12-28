@@ -5,7 +5,7 @@ PyScience · NumPy 系列 第 26 集：步幅技巧：滑动窗口与 as_strided
 本集讲步幅技巧：sliding_window_view 得到所有滑动窗口，窗口的 strides 说明它没有复制数据；
 窗口视图是只读的；用窗口求滑动平均并与 np.convolve 对比，滑动最大值和极差；
 对窗口做运算得到的是完整大小的新数组；给带噪声的正弦信号做平滑；二维窗口和 axis 参数；
-as_strided 可以随意指定 shape 和 strides，但不检查越界，写入时一个位置会改到多处；
+as_strided 可以随意指定 shape 和 strides，但默认不检查越界，写入时一个位置会改到多处；
 writeable=False 的只读写法；broadcast_to 用 stride 0 重复数据。
 
 运行：在本文件夹里 ``uv run --with numpy python ep26_stride_tricks.py``

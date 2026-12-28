@@ -5,7 +5,7 @@ PyScience · NumPy 系列 第 14 集：通用函数 ufunc：逐元素运算的�
 本集讲通用函数 ufunc：+ − × ÷ 背后就是 np.add、np.subtract、np.multiply、np.divide 这些
 逐元素函数；常用的数学 ufunc（power、sqrt、exp、log、abs、maximum）；out= 把结果写进已有数组；
 where= 只算选中的位置（必须配 out=，NumPy 2.4 起不配 out 会警告）；dtype= 指定计算类型；
-ufunc 的四个方法 reduce、accumulate、outer、at；
+ufunc 最常用的四个方法 reduce、accumulate、outer、at（另有 reduceat，本集不讲）；
 np.vectorize 与 np.frompyfunc 只是写法方便，不会变快。
 示例是直接敲出来的小数组和小气温表 temps（2 个城市 × 4 个时刻）。
 

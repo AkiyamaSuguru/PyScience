@@ -122,7 +122,7 @@ try:
 except IndexError as e:
     print(f"{type(e).__name__}: {e}")
 
-# %% [19] 常见的坑：NaN 和谁比都是 False
+# %% [19] 常见的坑：NaN 参与比较几乎都是 False
 math = np.array(
     [
         [70, 75, np.nan],
