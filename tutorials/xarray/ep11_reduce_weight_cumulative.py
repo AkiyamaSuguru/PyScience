@@ -5,7 +5,8 @@ PyScience · xarray 系列 第 11 集：归约、加权与累积
 归约（沿一个维度把很多数变成一个数）、缺失值怎么处理、最大值出现在哪里、加权平均、一路累加。
 数据是直接写出来的小气温表、成绩表和每月降水量。
 
-运行：在本文件夹里 ``uv run --with xarray python ep11_reduce_weight_cumulative.py``
+在本文件夹里运行：
+``uv run --with xarray python ep11_reduce_weight_cumulative.py``
 （xarray 2026.12.0，Python 3.12 及以上）。
 本文件自包含：数据都在代码里直接写出，不依赖其他文件。
 ``# %%`` 把代码分成单元，可以在 VS Code、PyCharm 或 Jupyter 里逐段运行，
@@ -38,7 +39,13 @@ print(small.mean().values)
 print(small.mean(["city", "day"]).values)
 print(small.mean(...).values)
 
-# %% [5] 有缺失值的表
+# %% [5] 算完以后，单位还在
+tagged = small.assign_attrs(units="degC")
+print(tagged.mean("day").attrs)
+print(tagged.mean("day", keep_attrs=False).attrs)
+print(tagged.var("day").attrs)
+
+# %% [6] 有缺失值的表
 gap = xr.DataArray(
     [[3.0, np.nan, 4.0], [np.nan, np.nan, np.nan]],
     dims=("city", "day"),
@@ -48,37 +55,37 @@ print(gap.mean("day").values)
 print(gap.mean("day", skipna=False).values)
 print(gap.count("day").values)
 
-# %% [6] NumPy 默认不跳过
+# %% [7] NumPy 默认不跳过
 print(np.mean(gap.values, axis=1))
 
-# %% [7] 求和的坑：全缺也给 0
+# %% [8] 求和的坑：全缺也给 0
 print(gap.sum("day").values)
 print(gap.sum("day", min_count=1).values)
 
-# %% [8] 最大值在哪里：位置，还是标签
+# %% [9] 最大值在哪里：位置，还是标签
 print(small.argmax("day").values)
 print(small.idxmax("day").values)
 
-# %% [9] 全表最大的在哪里
+# %% [10] 全表最大的在哪里
 best = small.argmax(["city", "day"])
 print({k: int(v) for k, v in best.items()})
 print(small.isel(best).coords["city"].values, small.isel(best).coords["day"].values)
 
-# %% [10] 一整行都缺，argmax 会报错
+# %% [11] 一整行都缺，argmax 会报错
 try:
     gap.argmax("day")
 except ValueError as e:
     print(f"{type(e).__name__}: {e}")
 
-# %% [11] idxmax 给出 NaN
+# %% [12] idxmax 给出 NaN
 print(gap.idxmax("day").values)
 
-# %% [12] 分位数
+# %% [13] 分位数
 s = xr.DataArray([1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0], dims="n")
 print(s.quantile(0.5).values)
 print(s.quantile([0.1, 0.9]).values)
 
-# %% [13] 成绩和学分
+# %% [14] 成绩和学分
 score = xr.DataArray(
     [[86.0, 64.0, 70.0], [90.0, 75.0, np.nan]],
     dims=("student", "subject"),
@@ -86,27 +93,27 @@ score = xr.DataArray(
 )
 credit = xr.DataArray([4, 5, 3], dims="subject", coords={"subject": ["Chinese", "Math", "English"]})
 
-# %% [14] 先手算一次加权平均
+# %% [15] 先手算一次加权平均
 one = score.sel(student="A01")
 print((one * credit).values)
 print(float((one * credit).sum("subject")), int(credit.sum()))
 print(float((one * credit).sum("subject") / credit.sum()))
 
-# %% [15] 一句话写完
+# %% [16] 一句话写完
 print(score.weighted(credit).mean("subject").round(2).values)
 print(score.mean("subject").round(2).values)
 
-# %% [16] 加权求和，和用到的权重之和
+# %% [17] 加权求和，和用到的权重之和
 print(score.weighted(credit).sum("subject").values)
 print(score.weighted(credit).sum_of_weights("subject").values)
 
-# %% [17] 权重里不能有缺失值
+# %% [18] 权重里不能有缺失值
 try:
     score.weighted(credit.where(credit > 3)).mean("subject")
 except ValueError as e:
     print(f"{type(e).__name__}: {e}")
 
-# %% [18] 一路累加
+# %% [19] 一路累加
 rain = xr.DataArray(
     [[3, 5, 8, 21, 34, 78], [51, 57, 98, 90, 95, 180]],
     dims=("city", "month"),
@@ -114,19 +121,19 @@ rain = xr.DataArray(
 )
 print(rain.cumsum("month").to_pandas())
 
-# %% [19] 一路连乘
+# %% [20] 一路连乘
 rate = xr.DataArray([1.1, 1.2, 0.9], dims="year", coords={"year": [2024, 2025, 2026]})
 print(rate.cumprod("year").round(3).values)
 
-# %% [20] 到目前为止的最大、平均
+# %% [21] 到目前为止的最大、平均
 print(rain.sel(city="Shanghai").cumulative("month").max().values)
 print(rain.sel(city="Shanghai").cumulative("month").mean().round(1).values)
 
-# %% [21] 反过来：相邻两个的差
+# %% [22] 反过来：相邻两个的差
 total = rain.sel(city="Beijing").cumsum("month")
 print(total.diff("month").values)
 print(total.diff("month").month.values)
 
-# %% [22] 练一练
+# %% [23] 练一练
 print(rain.idxmax("month").values)
 print((rain.sum("month") / rain.sum()).round(3).values)

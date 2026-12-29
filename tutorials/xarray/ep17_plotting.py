@@ -99,7 +99,11 @@ plt.show()
 temps.sel(city="Beijing").plot.hist(bins=[-10, -5, 0, 5, 10], rwidth=0.95)
 plt.show()
 
-# %% [15] 气温和降水画在一起
+# %% [15] 自己指定填色等高线图
+temps.sel(city="Beijing").plot.contourf(x="hour", y="day", levels=7)
+plt.show()
+
+# %% [16] 气温和降水画在一起
 month = np.arange(1, 7)
 tm = xr.DataArray([-3, 0, 7, 15, 21, 25], dims="month", coords={"month": month})
 tm.attrs = {"long_name": "月平均气温", "units": "°C"}
@@ -113,7 +117,7 @@ tm.plot(ax=ax2, color="tab:red", marker="o")
 plt.tight_layout()
 plt.show()
 
-# %% [16] Dataset：散点图
+# %% [17] Dataset：散点图
 ds = xr.Dataset(
     {
         "temp": (("city", "hour"), [[-6, -4, 2, 0], [2, 4, 10, 8]]),
@@ -126,7 +130,7 @@ ds.humidity.attrs = {"long_name": "相对湿度", "units": "%"}
 ds.plot.scatter(x="temp", y="humidity")
 plt.show()
 
-# %% [17] 存成图片
+# %% [18] 存成图片
 from pathlib import Path
 
 t.plot()
@@ -134,24 +138,24 @@ plt.savefig("temp.png", dpi=200)
 plt.close()
 print(Path("temp.png").exists())
 
-# %% [18] Dataset 不能直接 .plot()
+# %% [19] Dataset 不能直接 .plot()
 try:
     ds.plot()
 except ValueError as e:
     print(f"{type(e).__name__}: {e}")
 
-# %% [19] 三维不能直接画线
+# %% [20] 三维不能直接画线
 try:
     temps.plot.line(x="hour")
 except ValueError as e:
     print(f"{type(e).__name__}: {e}")
 
-# %% [20] 名字写错
+# %% [21] 名字写错
 try:
     g.plot(x="hours")
 except ValueError as e:
     print(f"{type(e).__name__}: {e}")
 
-# %% [21] 练一练
+# %% [22] 练一练
 ds.humidity.plot.line(x="hour", hue="city", marker="o")
 plt.show()

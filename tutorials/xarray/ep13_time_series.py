@@ -75,41 +75,47 @@ month = temp.resample(time="1ME").mean()
 print(month.time.values)
 print(month.round(2).values)
 
-# %% [13] 每天下午 2 点
+# %% [13] 换间隔，其实也是一种分组
+from xarray.groupers import TimeResampler
+
+same = temp.groupby(time=TimeResampler("1D")).mean()
+print(same.equals(day))
+
+# %% [14] 每天下午 2 点
 two = temp.sel(time=temp.time.dt.hour == 14)
 print(two.sizes)
 print(two[:3].values)
 
-# %% [14] 模拟丢了 3 条记录
+# %% [15] 模拟丢了 3 条记录
 one = temp.sel(time="2026-03-01")
 bad = one.drop_sel(time=pd.date_range("2026-03-01T05", periods=3, freq="h"))
 print(one.sizes, bad.sizes)
 print(xr.infer_freq(one.time), xr.infer_freq(bad.time))
 
-# %% [15] 缺口在哪里
+# %% [16] 缺口在哪里
 gap = bad.time.diff("time")
 print(gap.where(gap > np.timedelta64(1, "h"), drop=True).time.values)
 
-# %% [16] 补回完整的时间轴，再补上数
+# %% [17] 补回完整的时间轴，再补上数
 full = bad.resample(time="1h").asfreq()
 print(full[3:10].values)
 fixed = full.interpolate_na("time")
 print(fixed[3:10].round(2).values)
 print(one[3:10].values)
 
-# %% [17] 按月要写 ME
+# %% [18] 按月要写 ME
 try:
     temp.resample(time="1M").mean()
 except ValueError as e:
     print(f"{type(e).__name__}: {e}")
 
-# %% [18] 文字没有变成时间，就不能用 .dt
+# %% [19] 文字没有变成时间，就不能用 .dt
 try:
     s = xr.DataArray([1, 2], dims="time", coords={"time": ["2026-12-01", "2026-12-02"]})
     print(s.time.dt.hour)
 except AttributeError as e:
     print(f"{type(e).__name__}: {e}")
 
-# %% [19] 练一练
+# %% [20] 练一练
 print(temp.groupby("time.hour").mean().idxmax().values)
 print(temp.sel(time="2026-04").resample(time="1D").max().idxmax().values)
