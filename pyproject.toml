@@ -59,6 +59,7 @@ ignore = ["E741", "B905"]
 
 [tool.ruff.lint.per-file-ignores]
 "examples/*" = ["B018"]  # marimo cells end with a bare expression to display it
+"tutorials/xarray/*" = ["E402"]  # same as tutorials/numpy
 "tutorials/numpy/*" = ["E402"]  # notebook-style: each import appears where the video first explains it
 # tutorials/python: same code as the videos (bare expressions shown by the notebook, imports where first
 # taught, type("...") as taught, and Print("hi") as the error the video demonstrates)

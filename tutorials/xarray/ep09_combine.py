@@ -1,103 +1,139 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """
-PyScience · xarray 系列 第 9 集：组合数据 —— concat、merge 与 combine
+PyScience · xarray 系列 第 9 集：组合数据：concat、merge 与 combine
 
-    xr.concat：把几份同样的东西沿一个维度接起来（新维度或已有维度）
-    xr.merge：把不同的变量放进同一个 Dataset
-    xr.combine_by_coords：看坐标自动决定怎么拼
-组合时 xarray 按标签对齐。标签对不上时，结果由 join 决定；
-xarray 正在把 join 的默认值从 "outer" 改成 "exact"，所以本集都把 join 显式写出来。
+把几份数据拼成一份：concat 沿一个维度接起来，merge 把不同的变量放在一起，combine_by_coords
+看坐标自动排好。两份数据的标签对不齐时，join 参数决定留下哪些。数据是直接写出来的小成绩表。
 
-本集先用两个学生、两门课的小成绩表演示，
-再换成两个班 10 名学生、3 门课、3 次考试的模拟成绩。
-
-运行（在本文件所在的文件夹里）：
-    uv run --with xarray python ep09_combine.py
-或者装好 xarray 之后：
-    python ep09_combine.py
-
-文件里的 ``# %%`` 把代码分成了几个单元，可以在 VS Code、PyCharm 或 Jupyter 里逐段运行。
-只使用模拟数据。
+在本文件夹里运行：
+``uv run --with xarray python ep09_combine.py``
+（xarray 2026.12.0，Python 3.12 及以上）。
+本文件自包含：数据都在代码里直接写出，不依赖其他文件。
+``# %%`` 把代码分成单元，可以在 VS Code、PyCharm 或 Jupyter 里逐段运行，
+也可以逐格复制进 Jupyter 笔记本。
 """
 
-# %% 0. 准备
-import warnings
-
+# %% [1] 期中、期末两张小表
 import xarray as xr
-from pyscience_xr_data import make_scores_long
 
+mid = xr.DataArray(
+    [[90, 85], [78, 92]],
+    dims=("student", "subject"),
+    coords={"student": ["A01", "A02"], "subject": ["Math", "English"]},
+    name="score",
+)
+final = xr.DataArray(
+    [[94, 88], [81, 90]],
+    dims=("student", "subject"),
+    coords={"student": ["A01", "A02"], "subject": ["Math", "English"]},
+    name="score",
+)
+print(mid.to_pandas())
 
-def section(title):
-    """
-    打印一个分节标题，让输出更容易对照视频。
+# %% [2] concat 沿一个新的维度
+both = xr.concat([mid, final], dim="exam", join="exact")
+print(both.dims, both.shape)
 
-    Parameters
-    ----------
-    title : str
-        分节标题。
+# %% [3] 给新维度配上标签
+both = both.assign_coords(exam=["mid", "final"])
+print(both.sel(student="A01").to_pandas())
+print((both.sel(exam="final") - both.sel(exam="mid")).to_pandas())
 
-    Returns
-    -------
-    None
-    """
-    print(f"\n===== {title} =====")
+# %% [4] concat 沿已有的维度
+b01 = xr.DataArray(
+    [[70, 75]],
+    dims=("student", "subject"),
+    coords={"student": ["B01"], "subject": ["Math", "English"]},
+    name="score",
+)
+print(xr.concat([mid, b01], dim="student", join="exact").to_pandas())
 
+# %% [5] 科目的顺序不同也不会接错
+b01_r = b01.sel(subject=["English", "Math"])
+print(b01_r.subject.values)
+print(xr.concat([mid, b01_r], dim="student", join="outer").to_pandas())
 
-# %% 1. 小成绩表：期中、期末各一张
-section("1. 小成绩表")
-coords = {"student": ["A01", "A02"], "subject": ["Math", "English"]}
-mid = xr.DataArray([[90, 85], [78, 88]], dims=("student", "subject"), coords=coords, name="score")
-final = xr.DataArray([[95, 80], [82, 91]], dims=("student", "subject"), coords=coords, name="score")
-print(mid.values)
-print(final.values)
+# %% [6] merge 把不同的变量放在一起
+info = xr.Dataset(
+    {"class_name": ("student", ["一班", "二班"])},
+    coords={"student": ["A01", "A02"]},
+)
+full = xr.merge([both, info], join="exact")
+print(full)
 
-# %% 2. concat：沿新维度 exam 接起来
-section("2. concat 新维度")
-both = xr.concat([mid, final], dim="exam", join="exact")  # 两份坐标完全一样，用 exact
-both = both.assign_coords(exam=["mid", "final"])  # 给新维度配上标签
-print(both)
+# %% [7] 同名变量不一样，就报错
+try:
+    xr.merge([mid, final], join="exact", compat="no_conflicts")
+except xr.MergeError as e:
+    print(f"{type(e).__name__}: {e}")
 
-# %% 3. concat：沿已有维度 student 接起来
-section("3. concat 已有维度")
-b01 = xr.DataArray([[70, 75]], dims=("student", "subject"),
-                   coords={"student": ["B01"], "subject": ["Math", "English"]}, name="score")
-more = xr.concat([mid, b01], dim="student", join="exact")  # 学生 2 个 + 1 个 = 3 个
-print(more.student.values)
-print(more.values)
+# %% [8] 换个名字就能放在一起
+print(xr.merge([mid.rename("mid"), final.rename("final")], join="exact"))
 
-# %% 4. merge：把不同的变量放进同一个 Dataset
-section("4. merge")
-info = xr.Dataset({"class_name": ("student", ["A", "A"])}, coords={"student": ["A01", "A02"]})
-merged = xr.merge([both.to_dataset(), info], join="exact", compat="no_conflicts")
-print(merged)
+# %% [9] 名单对不上：期末少了 A02，多了 A03
+final2 = xr.DataArray(
+    [[94, 88], [66, 71]],
+    dims=("student", "subject"),
+    coords={"student": ["A01", "A03"], "subject": ["Math", "English"]},
+    name="score",
+)
 
-# %% 5. 名单对不上：join 决定结果
-section("5. join")
-final2 = final.assign_coords(student=["A01", "A03"])  # 期末名单里没有 A02，多了 A03
-with warnings.catch_warnings(record=True) as caught:
-    warnings.simplefilter("always")
-    r = xr.concat([mid, final2], dim="exam")  # 不写 join：现在默认 outer，并给出 FutureWarning
-print("不写 join 的学生:", r.student.values)
-print(r.values)
-print("警告:", caught[0].category.__name__, "——", str(caught[0].message).split(".")[0])
-print('join="inner" 的学生:', xr.concat([mid, final2], dim="exam", join="inner").student.values)
+# %% [10] outer：两边出现过的都要
+print(xr.concat([mid, final2], dim="exam", join="outer").sel(subject="Math").to_pandas())
+
+# %% [11] inner：只要两边都有的
+print(xr.concat([mid, final2], dim="exam", join="inner").student.values)
+
+# %% [12] exact：不一样就报错
 try:
     xr.concat([mid, final2], dim="exam", join="exact")
-except ValueError as err:  # AlignmentError 是 ValueError 的子类
-    print('join="exact":', type(err).__name__)
+except ValueError as e:
+    print(f"{type(e).__name__}: {e}")
 
-# %% 6. 换成正常大小的数据：两个班的成绩
-section("6. 两个班的成绩")
-df = make_scores_long()  # 长表：student, class_name, subject, exam, score
-cls_a = df[df.class_name == "A"].set_index(["student", "subject", "exam"])[["score"]].to_xarray()
-cls_b = df[df.class_name == "B"].set_index(["student", "subject", "exam"])[["score"]].to_xarray()
-print("A 班:", dict(cls_a.sizes), " B 班:", dict(cls_b.sizes))
-scores = xr.concat([cls_a, cls_b], dim="student", join="exact")  # 沿 student 接起来
-print("concat:", dict(scores.sizes))
-auto = xr.combine_by_coords([cls_b, cls_a], join="exact")  # 顺序给反了也没关系
-print("combine_by_coords 的学生顺序:", auto.student.values)
-print("两种结果相等:", auto.equals(scores))
-info = df.drop_duplicates("student").set_index("student")[["class_name"]].to_xarray()
-full = xr.merge([scores, info], join="exact", compat="no_conflicts")
-print(full)
-print("各班平均分:", full.score.groupby(full.class_name).mean(...).round(1).values)
+# %% [13] left：以第一份为准
+print(xr.concat([mid, final2], dim="exam", join="left").student.values)
+
+# %% [14] 不写 join，会看到提醒
+out = xr.concat([mid, final2], dim="exam")
+
+# %% [15] 名单里有还没考过试的学生
+roster = xr.Dataset(
+    {"class_name": ("student", ["一班", "二班", "一班"])},
+    coords={"student": ["A01", "A02", "A09"]},
+)
+a = xr.merge([mid, roster], join="outer")
+b = xr.merge([mid, roster], join="inner")
+print(a.student.values, b.student.values)
+print(a.score.sel(student="A09").values)
+
+# %% [16] 提前试用将来的默认值
+try:
+    with xr.set_options(use_new_combine_kwarg_defaults=True):
+        xr.concat([mid, final2], dim="exam")
+except xr.AlignmentError as e:
+    print(f"{type(e).__name__}: {e}")
+
+# %% [17] 只对齐，不拼接
+m2, f2 = xr.align(mid, final2, join="outer")
+print(m2.sel(subject="Math").values)
+print(f2.sel(subject="Math").values)
+
+# %% [18] combine_by_coords：看坐标自动排好
+part1 = mid.sel(student=["A01"]).to_dataset()
+part2 = mid.sel(student=["A02"]).to_dataset()
+auto = xr.combine_by_coords([part2, part1], join="exact")
+print(auto.student.values)
+print(auto.score.values)
+
+# %% [19] combine_nested：按你摆的格子拼
+grid = [[part1, part2]]
+print(xr.combine_nested(grid, concat_dim=["exam", "student"], join="exact").sizes)
+
+# %% [20] 常见坑：同一个学生接了两遍
+twice = xr.concat([mid, mid.sel(student=["A01"])], dim="student", join="exact")
+print(twice.student.values)
+print(twice.drop_duplicates("student").student.values)
+
+# %% [21] 练一练
+for how in ("outer", "inner", "left"):
+    print(how, xr.concat([mid, final2], dim="exam", join=how).sizes["student"])

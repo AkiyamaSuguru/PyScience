@@ -2,107 +2,128 @@
 """
 PyScience · xarray 系列 第 10 集：按名字广播与自动对齐
 
-两条规则：
-    广播：按维度名字配对。名字相同的维度对上，名字不同的维度自动扩展。
-    对齐：运算前先按坐标标签对齐，默认只留两边都有的标签（交集）。
-用 xr.align、xr.broadcast 和 join 选项可以自己控制。
+两个数组做运算时，xarray 做两件事：按维度名广播（缺哪个方向就铺开），按标签对齐（默认只留两
+边都有的标签）。还有怎样改变对齐的规则，以及小数坐标对不上的坑。数据是直接写出来的小气温表和
+两家门店的销量。
 
-本集先用小数组演示，再换成第 1 集的气温数据 temps（4 个城市 × 31 天 × 24 小时）
-和两家门店月份部分重叠的销量。
-
-运行（在本文件所在的文件夹里）：
-    uv run --with xarray python ep10_broadcast_align.py
-或者装好 xarray 之后：
-    python ep10_broadcast_align.py
-
-文件里的 ``# %%`` 把代码分成了几个单元，可以在 VS Code、PyCharm 或 Jupyter 里逐段运行。
-只使用模拟数据。
+在本文件夹里运行：
+``uv run --with xarray python ep10_broadcast_align.py``
+（xarray 2026.12.0，Python 3.12 及以上）。
+本文件自包含：数据都在代码里直接写出，不依赖其他文件。
+``# %%`` 把代码分成单元，可以在 VS Code、PyCharm 或 Jupyter 里逐段运行，
+也可以逐格复制进 Jupyter 笔记本。
 """
 
-# %% 0. 准备
-import numpy as np
+# %% [1] 小气温表和每个城市的修正值
 import xarray as xr
-from pyscience_xr_data import make_temps
 
-
-def section(title):
-    """
-    打印一个分节标题，让输出更容易对照视频。
-
-    Parameters
-    ----------
-    title : str
-        分节标题。
-
-    Returns
-    -------
-    None
-    """
-    print(f"\n===== {title} =====")
-
-
-# %% 1. 按名字广播：每个城市减去自己的修正值
-section("1. 按名字广播")
 da = xr.DataArray(
-    np.array([[-6, -4, 2, 0],
-              [2, 4, 10, 8]]),
+    [[-6, -4, 2, 0], [2, 4, 10, 8]],
     dims=("city", "hour"),
     coords={"city": ["Beijing", "Shanghai"], "hour": [0, 6, 12, 18]},
     name="temp",
 )
-# 每个城市一个修正值
 fix = xr.DataArray([1, -2], dims="city", coords={"city": ["Beijing", "Shanghai"]})
-out = da - fix  # fix 只有 city 维度，沿 hour 自动扩展
-print(out.dims)
-print(out.values)
+
+# %% [2] 直接相减
+print((da - fix).to_pandas())
+
+# %% [3] NumPy：对不上就报错
 try:
-    da.values - fix.values  # NumPy 从最后一维比：4 和 2 对不上
-except ValueError as err:
-    print("NumPy:", err)
-print("NumPy 要手动插轴:")
+    da.values - fix.values
+except ValueError as e:
+    print(f"{type(e).__name__}: {e}")
+
+# %% [4] NumPy：自己补一个方向
 print(da.values - fix.values[:, None])
 
-# %% 2. 两个维度不同的数组：自动扩展成外积
-section("2. 名字不同的维度")
+# %% [5] 三维也是同一句话
+temps = xr.DataArray(
+    [
+        [[-6.2, -7.5, 0.9, -2.8], [-6.3, -8.0, 1.5, -2.1], [-4.8, -6.1, 2.7, -0.9]],
+        [[2.1, 1.4, 8.6, 5.2], [2.8, 2.0, 9.3, 5.9], [1.5, 0.9, 7.8, 4.6]],
+    ],
+    dims=("city", "day", "hour"),
+    coords={"city": ["Beijing", "Shanghai"], "day": [1, 2, 3], "hour": [0, 6, 12, 18]},
+)
+print((temps - fix).sizes)
+print((temps - fix).sel(city="Shanghai", day=1).values)
+
+# %% [6] 名字完全不同：铺成一张表
 x = xr.DataArray([1, 2, 3], dims="x")
 y = xr.DataArray([10, 20], dims="y")
-print((x + y).dims)
-print((x + y).values)
-bx, by = xr.broadcast(x, y)  # 只做扩展，不做运算
-print("broadcast:", bx.dims, bx.shape)
-w = xr.DataArray([0.2, 0.5, 0.3], dims="x")
-print("xr.dot(x, w):", round(float(xr.dot(x, w)), 2))  # 沿同名维度 x 相乘再求和
+print((x + y).to_pandas())
 
-# %% 3. 自动对齐：两家门店，月份部分重叠
-section("3. 自动对齐")
-store_a = xr.DataArray([120, 130, 150, 160, 170, 180], dims="month",
-                       coords={"month": [1, 2, 3, 4, 5, 6]}, name="A")
-store_b = xr.DataArray([100, 110, 140, 150, 160, 165], dims="month",
-                       coords={"month": [3, 4, 5, 6, 7, 8]}, name="B")
-diff = store_a - store_b  # 默认只留两边都有的月份
-print("月份:", diff.month.values, "差:", diff.values)
-with xr.set_options(arithmetic_join="outer"):  # 改成取并集
-    diff_all = store_a - store_b
-print("outer 月份:", diff_all.month.values)
-print("outer 差:", diff_all.values)
-a2, b2 = xr.align(store_a, store_b, join="outer")  # 只对齐，不运算
-print("align A:", a2.values)
-print("align B:", b2.values)
+# %% [7] 只铺开，不计算
+xb, yb = xr.broadcast(x, y)
+print(xb.values)
+print(yb.values)
 
-# %% 4. 换成正常大小的数据：temps 减去每个城市的修正值
-section("4. temps")
-temps = make_temps()
-fix4 = xr.DataArray([0.5, -0.3, 0.2, -1.0], dims="city", coords={"city": temps.city.values})
-fixed = temps - fix4  # (city, day, hour) 减 (city,)：不用 reshape，不用插轴
-print(fixed.dims, fixed.shape)
-print("哈尔滨 1 月 1 日 0 点:", float(temps.sel(city="Harbin", day=1, hour=0)), "→",
-      float(fixed.sel(city="Harbin", day=1, hour=0)))
+# %% [8] 相乘再求和
+w = xr.DataArray([0.5, 0.25, 0.25], dims="x")
+print(float((x * w).sum("x")))
+print(float(xr.dot(x, w, dim="x")))
 
-# %% 5. 常见坑：浮点坐标差一点点，对齐后变短
-section("5. 浮点坐标")
+# %% [9] 两家门店的月销量，月份只有一部分重叠
+a = xr.DataArray([50, 60, 70, 80], dims="month", coords={"month": [1, 2, 3, 4]})
+b = xr.DataArray([40, 45, 55, 65], dims="month", coords={"month": [3, 4, 5, 6]})
+
+# %% [10] 默认只留两边都有的月份
+print((a - b).to_series())
+
+# %% [11] 顺序不同，也能对上
+s1 = xr.DataArray([10, 20, 30], dims="city", coords={"city": ["Beijing", "Shanghai", "Harbin"]})
+s2 = xr.DataArray([3, 1, 2], dims="city", coords={"city": ["Harbin", "Beijing", "Shanghai"]})
+print((s1 - s2).to_series())
+print(s1.values - s2.values)
+
+# %% [12] 广播和对齐一起发生
+sale = xr.DataArray(
+    [[5, 6, 7], [8, 9, 10]],
+    dims=("shop", "month"),
+    coords={"shop": ["a", "b"], "month": [1, 2, 3]},
+)
+price = xr.DataArray([2, 3, 4], dims="month", coords={"month": [2, 3, 4]})
+print((sale * price).to_pandas())
+
+# %% [13] 想保留全部月份
+with xr.set_options(arithmetic_join="outer"):
+    print((a - b).to_series())
+
+# %% [14] 缺的当成 0 再算
+a2, b2 = xr.align(a, b, join="outer", fill_value=0)
+print(a2.values)
+print(b2.values)
+print((a2 + b2).to_series())
+
+# %% [15] 对不上就报错
+try:
+    with xr.set_options(arithmetic_join="exact"):
+        a - b
+except ValueError as e:
+    print(f"{type(e).__name__}: {e}")
+
+# %% [16] 没有标签的维度，只能比长度
+try:
+    xr.DataArray([1, 2, 3], dims="month") - xr.DataArray([1, 2], dims="month")
+except ValueError as e:
+    print(f"{type(e).__name__}: {e}")
+
+# %% [17] 常见坑：小数坐标差一点点
 p = xr.DataArray([1, 2, 3], dims="lat", coords={"lat": [0.1, 0.2, 0.3]})
-q = xr.DataArray([1, 2, 3], dims="lat", coords={"lat": [0.1, 0.1 + 0.1, 0.1 + 0.1 + 0.1]})
-print("q 的 lat:", q.lat.values.tolist())
-print("p + q 的 lat:", (p + q).lat.values)  # 0.30000000000000004 和 0.3 对不上
-q2 = q.assign_coords(lat=np.round(q.lat.values, 6))  # 先把坐标舍入到一致
-print("舍入后 p + q2 的 lat:", (p + q2).lat.values)
+q = xr.DataArray([10, 20, 30], dims="lat", coords={"lat": [0.1, 0.1 + 0.1, 0.1 + 0.1 + 0.1]})
+print(q.lat.values[2])
+print((p + q).values)
+
+# %% [18] 先把坐标舍入到一致
+q2 = q.assign_coords(lat=q.lat.round(6))
+print((p + q2).values)
+
+# %% [19] 常见坑：标签写法不统一，结果变空
+c1 = xr.DataArray([1, 2], dims="city", coords={"city": ["Beijing", "Shanghai"]})
+c2 = xr.DataArray([1, 2], dims="city", coords={"city": ["beijing", "shanghai"]})
+print((c1 + c2).sizes)
+
+# %% [20] 练一练
+print((a + b).month.values)
+print((da - da.mean("city")).to_pandas())

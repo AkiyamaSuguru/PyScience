@@ -36,3 +36,11 @@ tutorials/xarray/ep24_files/
 tutorials/xarray/ep25_files/
 tutorials/xarray/ep26_files/
 tutorials/xarray/ep27_files/
+# xarray 教程运行时写出的小文件
+tutorials/xarray/*.csv
+tutorials/xarray/*.nc
+tutorials/xarray/*.zarr/
+tutorials/xarray/raw/
+tutorials/xarray/months/
+tutorials/xarray/nc/
+tutorials/xarray/weather/

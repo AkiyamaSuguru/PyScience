@@ -1,186 +1,130 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """
-PyScience · xarray 系列 第 28 集：回望设计哲学（上）——名字、标签与对齐
+PyScience · xarray 系列 第 28 集：回望设计理念（上）：名字、标签与对齐
 
-不引入新 API，用前面各集的例子把 xarray 的四条设计理念再走一遍，讲“为什么”：
-    理念一  维度有名字        mean("day") 代替 mean(axis=1)
-    理念二  坐标即标签        按标签选取、按标签对齐
-    理念三  元数据随数据走    attrs 跟着进入计算
-    理念四  操作按名字进行    归约、分组、窗口都写维度名
-也正视代价：自动对齐的意外、额外开销、不适合的场景。
+回望设计理念（上）：把第 1 集的裸数组和现在的写法并排再写一遍，看四条理念各自挡住了哪种错误；
+再看代价：对齐的意外、小数组上的额外开销，以及不适合用 xarray 的数据。
 
-运行（在本文件所在的文件夹里）：
-    uv run --with xarray python ep28_design_review.py
-
-文件里的 ``# %%`` 把代码分成了几个单元，可以在 VS Code、PyCharm 或 Jupyter 里逐段运行。
-只使用模拟数据。
+在本文件夹里运行：
+``uv run --with xarray python ep28_design_review.py``
+（xarray 2026.12.0，Python 3.12 及以上）。
+本文件自包含：数据都在代码里直接写出，不依赖其他文件。
+``# %%`` 把代码分成单元，可以在 VS Code、PyCharm 或 Jupyter 里逐段运行，
+也可以逐格复制进 Jupyter 笔记本。
 """
 
-# %% 0. 准备
+# %% [1] 第 1 集的裸数组
 import timeit
 
 import numpy as np
 import pandas as pd
 import xarray as xr
-from pyscience_xr_data import make_temps
 
+arr = np.arange(24).reshape(2, 3, 4)
+print(arr.mean(axis=1))
+print(arr.mean(axis=0).shape)
 
-def section(title):
-    """
-    打印一个分节标题，让输出更容易对照视频。
+# %% [2] 顺序换了，代码没换
+other = arr.transpose(1, 0, 2)
+print(other.mean(axis=1).shape)
 
-    Parameters
-    ----------
-    title : str
-        分节标题。
-
-    Returns
-    -------
-    None
-    """
-    print(f"\n===== {title} =====")
-
-
-# %% 1. 第 1 集的小数组：NumPy 和 xarray 并排
-section("1. 第 1 集的小数组")
-small = np.arange(24).reshape(2, 3, 4)  # 2 个城市 × 3 天 × 4 个时刻，顺序只记在脑子里
-print("NumPy 把 3 天平均 small.mean(axis=1)：\n", small.mean(axis=1))
-print("手滑写成 axis=0，不报错，其实是把两个城市平均：\n", small.mean(axis=0))
-
-small_da = xr.DataArray(
-    small,
+# %% [3] 理念一：维度有名字
+da = xr.DataArray(
+    arr,
     dims=("city", "day", "hour"),
     coords={"city": ["Beijing", "Shanghai"], "day": [1, 2, 3], "hour": [0, 6, 12, 18]},
+    attrs={"units": "degC", "long_name": "temperature"},
 )
-print("xarray 写 mean('day')：\n", small_da.mean("day").values)
+print(da.mean("day").values)
+print(da.transpose("day", "city", "hour").mean("day").equals(da.mean("day")))
+
+# %% [4] 名字写错，马上报错
 try:
-    small_da.mean("days")  # 名字写错
-except ValueError as err:
-    print("名字写错：ValueError:", str(err)[:70], "...")
+    da.mean("days")
+except ValueError as e:
+    print(f"{type(e).__name__}: {e}")
 
-# 换一个软件导出，轴的顺序变了
-small_dc = small.transpose(1, 0, 2)
-print(
-    "NumPy：顺序变了还用 axis=1，结果等于“手滑”那个：",
-    bool(np.allclose(small_dc.mean(axis=1), small.mean(axis=0))),
-)
-small_da_dc = small_da.transpose("day", "city", "hour")
-print(
-    "xarray：顺序变了还写 mean('day')，结果不变：",
-    bool(small_da_dc.mean("day").equals(small_da.mean("day"))),
-)
+# %% [5] 理念二：坐标即标签
+a = xr.DataArray([10, 20], dims="city", coords={"city": ["Beijing", "Shanghai"]})
+b = xr.DataArray([2, 1], dims="city", coords={"city": ["Shanghai", "Beijing"]})
+print(a.values - b.values)
+print((a - b).values)
 
-# %% 2. 理念二：坐标即标签
-section("2. 坐标即标签")
-a = np.array([10.0, 20.0])  # 北京、上海
-b = np.array([2.0, 1.0])  # 另一份表：顺序是上海、北京
-print("NumPy 按位置相减（城市错位了）：", a - b)
-a_da = xr.DataArray(a, dims="city", coords={"city": ["Beijing", "Shanghai"]})
-b_da = xr.DataArray(b, dims="city", coords={"city": ["Shanghai", "Beijing"]})
-print("xarray 按标签相减：", (a_da - b_da).to_pandas().to_dict())
-print(
-    "12 点：NumPy 要先查位置",
-    [0, 6, 12, 18].index(12),
-    "；xarray 直接 sel(hour=12)：",
-    small_da.sel(hour=12).values.tolist(),
-)
+# %% [6] 理念三：元数据随数据走
+print(da.mean("hour").attrs)
+f = (da * 9 / 5 + 32).assign_attrs(units="degF")
+print((da + f).attrs)
 
-# 变体：广播也按名字。减去每个城市自己的平均（第 10 集）
-daily_np = make_temps().mean("hour").values  # (4, 31)：城市 × 日期
-city_mean = daily_np.mean(axis=1)  # (4,)
+# %% [7] 理念四：操作按名字进行
+print(da.mean(["day", "hour"]).values)
+print(da.max("hour").idxmax("day").values)
+
+# %% [8] 形状碰巧对得上，最危险
+sq = np.array([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0], [7.0, 8.0, 9.0]])
+print(sq - sq.mean(axis=1))
+table = xr.DataArray(sq, dims=("city", "day"))
+print((table - table.mean("day")).values)
+
+# %% [9] 同一个问题，两种写法
+hours = [0, 6, 12, 18]
+bare_way = arr[1, :, hours.index(12)] - arr[1].mean(axis=1)
+print(bare_way)
+sh = da.sel(city="Shanghai")
+name_way = sh.sel(hour=12) - sh.mean("hour")
+print(name_way.values)
+
+# %% [10] 对齐的意外：悄悄变短
+main = xr.DataArray([3.0, 5.0, 4.0, 6.0, 7.0], dims="day", coords={"day": [1, 2, 3, 4, 5]})
+backup = xr.DataArray([4.5, 3.5, 5.5], dims="day", coords={"day": [2, 3, 4]})
+diff = main - backup
+print(diff.day.values, diff.values)
+
+# %% [11] 想马上知道，就用 exact
 try:
-    daily_np - city_mean  # NumPy 从最后一个轴对齐：31 对 4
-except ValueError as err:
-    print("NumPy 直接相减：ValueError:", err)
-first4 = daily_np[:, :4]  # 只取前 4 天，形状 (4, 4)
-wrong = first4 - first4.mean(axis=1)  # 不报错，但减的是“按列”排的城市平均
-right = first4 - first4.mean(axis=1)[:, None]
-print("只取 4 天时不报错，但结果错了：", not np.allclose(wrong, right))
-daily_da = make_temps().mean("hour").isel(day=slice(0, 4))
-print(
-    "xarray 写 daily - daily.mean('day')，结果和正确答案一样：",
-    bool(np.allclose((daily_da - daily_da.mean("day")).values, right)),
+    with xr.set_options(arithmetic_join="exact"):
+        main - backup
+except xr.AlignmentError as e:
+    print(f"{type(e).__name__}: {e}")
+
+# %% [12] 想看清楚少了什么，用 outer
+m, k = xr.align(main, backup, join="outer")
+print((m - k).values)
+
+# %% [13] 代价：小数组上慢很多
+small = np.arange(24.0)
+xs = xr.DataArray(small, dims="x")
+tn = min(timeit.repeat(lambda: small + small, number=1000, repeat=5))
+tx = min(timeit.repeat(lambda: xs + xs, number=1000, repeat=5))
+print("24 个数，xarray 慢 20 倍以上：", tx > 20 * tn)
+
+# %% [14] 大数组上，差别就不明显了
+large = np.ones(20_000_000)
+xl = xr.DataArray(large, dims="x")
+tn = min(timeit.repeat(lambda: large + 1, number=1, repeat=5))
+tx = min(timeit.repeat(lambda: xl + 1, number=1, repeat=5))
+print("2000 万个数，慢不到 1 倍：", tx < 2 * tn)
+
+# %% [15] 小数组要循环很多次：先取出来
+v = xs.values.copy()
+for _ in range(1000):
+    v = v * 0.5 + 1
+done = xs.copy(data=v)
+print(done.dims, done.values[:3])
+
+# %% [16] 不适合的数据：长短不一
+rec = pd.DataFrame(
+    {
+        "student": ["A01", "A01", "A02", "A02", "A02", "A02", "A03"],
+        "test": [1, 2, 1, 2, 3, 4, 1],
+        "score": [80, 92, 75, 80, 84, 85, 95],
+    }
 )
+grid = rec.set_index(["student", "test"])["score"].to_xarray()
+print(grid.to_pandas())
+print(int(grid.isnull().sum()), "个空格，一共", grid.size, "格")
 
-# %% 3. 自动对齐的“意外”和 join="exact"
-section("3. 自动对齐的意外")
-temps = make_temps()  # city × day × hour，4 个城市 1 月的逐小时气温
-daily = temps.mean("hour")  # 日平均，city × day
-station = daily.sel(city="Beijing")  # 31 天
-backup = daily.sel(city="Beijing", day=slice(3, 31)) + 0.5  # 备用站：缺了 1、2 号，假设偏高 0.5 °C
-diff = station - backup
-print(
-    "主站",
-    station.sizes["day"],
-    "天，备用站",
-    backup.sizes["day"],
-    "天，相减以后",
-    diff.sizes["day"],
-    "天（悄悄少了 2 天）",
-)
-print("差值的平均：", float(diff.mean().round(2)))
-with xr.set_options(arithmetic_join="exact"):
-    try:
-        station - backup
-    except ValueError as err:
-        print("arithmetic_join='exact'：", type(err).__name__, ":", str(err)[:60], "...")
-outer = xr.align(station, backup, join="outer")[1]
-print("join='outer' 补出来的 NaN 个数：", int(outer.isnull().sum()))
+# %% [17] 这种数据，留在 pandas
+print(rec.groupby("student")["score"].mean())
 
-# %% 4. 理念三：元数据随数据走
-section("4. 元数据随数据走")
-print("temps 的 attrs：", temps.attrs)
-print("mean('hour') 以后：", temps.mean("hour").attrs)
-c = xr.DataArray([1.0, 2.0], dims="x", attrs={"units": "degC", "source": "站 A"})
-f = xr.DataArray([3.0, 4.0], dims="x", attrs={"units": "degF", "source": "站 A"})
-print("单位冲突的两个数相加，attrs 剩下：", (c + f).attrs)
-with xr.set_options(keep_attrs=False):
-    print("keep_attrs=False 时，mean('hour') 以后：", temps.mean("hour").attrs)
-
-# %% 5. 理念四：操作按名字进行
-section("5. 操作按名字进行")
-print("一天里哪个小时最热（各城市）：", temps.mean("day").idxmax("hour").to_pandas().to_dict())
-print("3 小时滑动平均后的维度：", temps.rolling(hour=3, center=True).mean().dims)
-print("每个城市的月平均：", temps.mean(["day", "hour"]).round(1).to_pandas().to_dict())
-
-# %% 6. 代价一：额外开销
-section("6. 额外开销")
-tiny_np = np.arange(24.0).reshape(2, 3, 4)
-tiny_da = small_da.astype(float)
-n = 10000
-t_np = timeit.timeit(lambda: tiny_np + tiny_np, number=n) / n * 1e6
-t_da = timeit.timeit(lambda: tiny_da + tiny_da, number=n) / n * 1e6
-print(
-    f"24 个数相加一次：NumPy 约 {t_np:.1f} 微秒，xarray 约 {t_da:.1f} 微秒，"
-    f"慢 {t_da / t_np:.0f} 倍左右"
-)
-big_np = np.random.default_rng(0).normal(size=(100, 100, 1000))
-big_da = xr.DataArray(big_np, dims=("a", "b", "c"))
-b_np = timeit.timeit(lambda: big_np.mean(axis=2), number=5) / 5 * 1e3
-b_da = timeit.timeit(lambda: big_da.mean("c"), number=5) / 5 * 1e3
-print(f"一千万个数求平均：NumPy 约 {b_np:.0f} 毫秒，xarray 约 {b_da:.0f} 毫秒")
-print("（耗时每台电脑不同，看倍数就好）")
-
-# %% 7. 代价二：不适合的场景
-section("7. 不适合的场景")
-quizzes = {"小明": [80, 92], "小红": [75, 88, 91, 70], "小刚": [95]}  # 每人测验次数不一样
-longest = max(len(v) for v in quizzes.values())
-padded = np.full((len(quizzes), longest), np.nan)
-for i, v in enumerate(quizzes.values()):
-    padded[i, : len(v)] = v
-ragged = xr.DataArray(padded, dims=("student", "quiz"), coords={"student": list(quizzes)})
-print("硬塞进网格：", ragged.shape, " 其中 NaN 占", int(ragged.isnull().sum()), "/", ragged.size)
-table = pd.DataFrame([(k, s) for k, v in quizzes.items() for s in v], columns=["student", "score"])
-print("用 pandas 长表，每行一次测验，一共", len(table), "行，没有 NaN")
-print(table.groupby("student")["score"].mean().round(1).to_dict())
-
-# %% 8. 四条理念和集数对照
-section("8. 理念和集数")
-principles = {
-    "理念一 维度有名字": [1, 2, 3, 6, 8, 11],
-    "理念二 坐标即标签": [3, 6, 7, 9, 10, 12, 13, 15, 23, 26],
-    "理念三 元数据随数据走": [4, 17, 18, 19, 24],
-    "理念四 操作按名字进行": [6, 10, 11, 12, 14, 21, 27],
-}
-for name, eps in principles.items():
-    print(name, "：第", "、".join(str(e) for e in eps), "集")
+# %% [18] 练一练
+print(da.sel(city="Shanghai", hour=12).mean("day").values, arr[1, :, 2].mean())

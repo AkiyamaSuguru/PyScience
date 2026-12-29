@@ -2,146 +2,121 @@
 """
 PyScience · xarray 系列 第 15 集：插值、重新索引与微积分
 
-坐标不只是标签，还是可以拿来计算的数：
-    reindex(hour=[...])        只认已有的标签，没有的位置填 NaN
-    interp(hour=[...])         按坐标的数值插值，算出新位置上的值（需要 scipy）
-    b.interp_like(a)           把 b 插值到 a 的坐标上，两份数据就能对齐相减
-    differentiate("x")         沿坐标求导，步长用坐标的真实间距
-    integrate("x")             沿坐标积分（梯形法）
-    cumulative_integrate("x")  累积积分
+坐标是数，就能拿来计算：reindex 只认已有的标签，interp 按数值算出新位置的值， differentiate
+沿坐标求导，integrate 沿坐标积分。每一步都用能口算的小数据核对。
 
-本集用小数组、两个城市采样时刻不同的气温，以及简单的函数 z = sin x · cos y 演示。
-
-运行（在本文件所在的文件夹里）：
-    uv run --with xarray --with scipy python ep15_interp_calculus.py
-或者装好 xarray 和 scipy 之后：
-    python ep15_interp_calculus.py
-
-文件里的 ``# %%`` 把代码分成了几个单元，可以在 VS Code、PyCharm 或 Jupyter 里逐段运行。
-只使用模拟数据。
+在本文件夹里运行：
+``uv run --with xarray --with scipy --with matplotlib python ep15_interp_calculus.py``
+（xarray 2026.12.0，Python 3.12 及以上）。
+本文件自包含：数据都在代码里直接写出，不依赖其他文件。
+``# %%`` 把代码分成单元，可以在 VS Code、PyCharm 或 Jupyter 里逐段运行，
+也可以逐格复制进 Jupyter 笔记本。
 """
 
-# %% 0. 准备
+# %% [1] 每 3 小时记一次气温
 import numpy as np
 import pandas as pd
 import xarray as xr
-from pyscience_xr_data import make_weather
 
+t = xr.DataArray([2.0, 5.0, 8.0, 6.0], dims="hour", coords={"hour": [0, 3, 6, 9]})
 
-def section(title):
-    """
-    打印一个分节标题，让输出更容易对照视频。
+# %% [2] reindex：只认已有的标签
+print(t.reindex(hour=[0, 1.5, 3, 4.5, 6]).values)
 
-    Parameters
-    ----------
-    title : str
-        分节标题。
+# %% [3] 空位填什么
+print(t.reindex(hour=[0, 1, 3, 5, 6], fill_value=0).values)
+print(t.reindex(hour=[0, 1, 3, 5, 6], method="nearest").values)
 
-    Returns
-    -------
-    None
-    """
-    print(f"\n===== {title} =====")
+# %% [4] interp：按数值算出来
+print(t.interp(hour=[1, 4, 5]).values)
+print(5 + (4 - 3) / (6 - 3) * (8 - 5))
 
+# %% [5] 超出原来的范围
+print(t.interp(hour=[9, 10]).values)
+print(t.interp(hour=[9, 10], kwargs={"fill_value": "extrapolate"}).round(3).values)
 
-# %% 1. reindex：只认已有的标签
-section("1. reindex")
-t = xr.DataArray([2.0, 5.0, 8.0, 6.0], dims="hour", coords={"hour": [0, 3, 6, 9]},
-                 name="temp")  # 每 3 小时记一次气温
-new = [0, 1.5, 3, 4.5, 6]
-print("reindex:", t.reindex(hour=new).values)  # 1.5、4.5 原来没有，填 NaN
-print("fill_value=0:", t.reindex(hour=new, fill_value=0).values)  # 指定填什么
-print("method='nearest':", t.reindex(hour=new, method="nearest").values)  # 抄最近的已有值
+# %% [6] 换一种算法
+print(t.interp(hour=[1, 4, 5], method="nearest").values)
+print(t.interp(hour=[1, 4, 5], method="cubic").round(3).values)
 
-# %% 2. interp：按数值插值
-section("2. interp")
-print("interp:", t.interp(hour=[1.5, 4.5]).values)  # 默认线性插值
-full = t.interp(hour=[0, 1.5, 3, 4.5, 6, 7.5, 9, 10])
-print("更多位置:", full.values)  # 10 超出 0–9 的范围，默认 NaN
-print("nearest:", t.interp(hour=[1.5, 4.5], method="nearest").values)
-print("cubic:", t.interp(hour=np.arange(0, 10, 1.5), method="cubic").round(3).values)
-print("外推:", t.interp(hour=[10], kwargs={"fill_value": "extrapolate"}).round(3).values)
-two = xr.DataArray([[2.0, 5.0, 8.0, 6.0], [10.0, 12.0, 15.0, 11.0]], dims=("city", "hour"),
-                   coords={"city": ["A", "B"], "hour": [0, 3, 6, 9]})
-mid = two.interp(hour=4.5)  # 只沿 hour 插值，city 不动
-print("两个城市 4.5 点:", mid.values, mid.dims)
+# %% [7] 画出两种插值
+import matplotlib.pyplot as plt
 
-# %% 3. interp_like：两个城市，采样时刻不同
-section("3. interp_like")
-hrs = np.arange(24)
-a = xr.DataArray(np.round(8 + 6 * np.sin((hrs - 9) / 24 * 2 * np.pi), 1), dims="time",
-                 coords={"time": pd.date_range("2026-03-01 00:00", periods=24, freq="h")},
-                 name="A")  # A 城整点记录
-b = xr.DataArray(np.round(11 + 4 * np.sin((hrs + 0.5 - 9) / 24 * 2 * np.pi), 1), dims="time",
-                 coords={"time": pd.date_range("2026-03-01 00:30", periods=24, freq="h")},
-                 name="B")  # B 城半点记录
-print("A 前 4 个:", a.values[:4], "B 前 4 个:", b.values[:4])
-diff = a - b  # 自动对齐：两边没有一个时刻相同
-print("直接相减:", dict(diff.sizes))
-print("reindex_like 全是 NaN:", int(b.reindex_like(a).isnull().sum()), "个")
-b_on_a = b.interp_like(a)  # 把 B 插值到 A 的整点上
-print("插值后:", b_on_a.values[:4], b_on_a.time.dt.strftime("%H:%M").values[:3])
-gap = a - b_on_a
-print("温差:", dict(gap.sizes), gap.values[:4], "NaN 个数:", int(gap.isnull().sum()))
+fine = np.linspace(0, 9, 91)
+plt.plot(fine, t.interp(hour=fine), label="linear")
+plt.plot(fine, t.interp(hour=fine, method="cubic"), label="cubic")
+plt.plot(t.hour, t, "o", color="black", label="measured")
+plt.xlabel("hour")
+plt.ylabel("temperature (degC)")
+plt.legend()
+plt.show()
 
-# %% 4. differentiate：沿坐标求导
-section("4. differentiate")
-y = xr.DataArray(np.arange(5.0) ** 2, dims="x", coords={"x": np.arange(5.0)})  # y = x²
-print("dy/dx:", y.differentiate("x").values, "解析 2x:", 2 * y.x.values)
-print("坐标乘 100:", y.assign_coords(x=y.x * 100).differentiate("x").values)
-uneven = xr.DataArray([0.0, 1.0, 4.0, 16.0], dims="x", coords={"x": [0, 1, 2, 4]})
-print("不等间距:", uneven.differentiate("x").values)
+# %% [8] A 城整点记，B 城半点记
+a = xr.DataArray([3.0, 2.0, 1.0, 2.0], dims="hour", coords={"hour": [0, 1, 2, 3]})
+b = xr.DataArray([7.0, 8.0, 6.0], dims="hour", coords={"hour": [0.5, 1.5, 2.5]})
+print((a - b).sizes)
+print(b.reindex_like(a).values)
 
-# %% 5. 二维函数：z = sin x · cos y
-section("5. 曲面求导")
-xs = np.linspace(0, 2 * np.pi, 101)
-ys = np.linspace(0, np.pi, 51)
-X = xr.DataArray(xs, dims="x", coords={"x": xs})
-Y = xr.DataArray(ys, dims="y", coords={"y": ys})
-z = np.sin(X) * np.cos(Y)  # 按名字广播成 (x, y)
-print(z.dims, z.shape)
-dzdx = z.differentiate("x")  # 只沿 x 求导，y 不动
-exact = np.cos(X) * np.cos(Y)
-print("和解析结果 cos x · cos y 的最大误差:", round(float(abs(dzdx - exact).max()), 5))
+# %% [9] 插值到 A 的时刻上
+b2 = b.interp_like(a)
+print(b2.values)
+print((a - b2).values)
 
-# %% 6. integrate 与 cumulative_integrate
-section("6. 积分")
-xi = np.linspace(0, np.pi, 101)
-s = xr.DataArray(np.sin(xi), dims="x", coords={"x": xi})
-print("∫ sin x dx (0 到 π):", round(float(s.integrate("x")), 5), "解析结果 2")
-print("只用 11 个点:", round(float(s.isel(x=slice(None, None, 10)).integrate("x")), 5))
-print("np.trapezoid:", round(float(np.trapezoid(s.values, s.x.values)), 5))
-ci = s.cumulative_integrate("x")  # 每个位置给出从 0 积到这里的值
-print("累积积分最后一个:", round(float(ci[-1]), 5),
-      "和 1 - cos x 的最大误差:", round(float(abs(ci - (1 - np.cos(ci.x))).max()), 5))
-part = z.sel(x=slice(0, np.pi), y=slice(0, np.pi / 2))
-print("二重积分:", round(float(part.integrate(["x", "y"])), 4), "解析结果 2")
+# %% [10] 沿坐标求导
+x = np.array([0.0, 1.0, 2.0, 3.0, 4.0])
+y = xr.DataArray(x**2, dims="x", coords={"x": x})
+print(y.values)
+print(y.differentiate("x").values)
 
-# %% 7. 时间坐标求导和积分
-section("7. 时间坐标")
-temp = make_weather()["temperature"].sel(city="Beijing", time="2026-03-01")
-per_default = temp.differentiate("time")
-print("默认单位:", per_default.values[:2], "时间精度:", temp.time.dtype)
-per_hour = temp.differentiate("time", datetime_unit="h")  # 每小时变化多少度
-print("每小时:", per_hour.round(2).values[:4])
-print("升温最快:", per_hour.idxmax().dt.strftime("%H:%M").item(), round(float(per_hour.max()), 2))
-area = float(temp.integrate("time", datetime_unit="h"))  # 度·小时
-print("对时间积分:", round(area, 2), "度·小时，除以 23 小时:", round(area / 23, 3),
-      "简单平均:", round(float(temp.mean()), 3))
+# %% [11] 间距变了，斜率也变
+y2 = y.assign_coords(x=y.x * 100)
+print(y2.differentiate("x").values)
 
-# %% 8. 常见坑
-section("8. 常见坑")
+# %% [12] 间距不相等
+u = np.array([0.0, 1.0, 2.0, 4.0])
+v = xr.DataArray(u**2, dims="x", coords={"x": u})
+print(v.differentiate("x").values)
+
+# %% [13] 沿坐标积分
+line = xr.DataArray([0.0, 1.0, 2.0, 3.0], dims="x", coords={"x": [0, 1, 2, 3]})
+print(float(line.integrate("x")))
+print((0 + 1) / 2 * 1 + (1 + 2) / 2 * 1 + (2 + 3) / 2 * 1)
+
+# %% [14] 一路积下去
+print(line.cumulative_integrate("x").values)
+
+# %% [15] 点越密，越准
+for n in [5, 11, 101]:
+    s = np.linspace(0, np.pi, n)
+    wave = xr.DataArray(np.sin(s), dims="x", coords={"x": s})
+    print(n, round(float(wave.integrate("x")), 5))
+
+# %% [16] 沿两个方向积分
+gx = xr.DataArray([0.0, 1.0, 2.0], dims="x", coords={"x": [0.0, 1.0, 2.0]})
+gy = xr.DataArray([0.0, 1.0], dims="y", coords={"y": [0.0, 1.0]})
+z = gx + gy
+print(float(z.integrate(["x", "y"])))
+
+# %% [17] 时间坐标：说明单位
+hours = pd.date_range("2026-03-01", periods=4, freq="h")
+warm = xr.DataArray([1.0, 3.0, 4.0, 4.0], dims="time", coords={"time": hours})
+print(warm.differentiate("time").values)
+print(warm.differentiate("time", datetime_unit="h").values)
+
+# %% [18] 对时间积分
+total = warm.integrate("time", datetime_unit="h")
+print(float(total), round(float(total) / 3, 3), float(warm.mean()))
+
+# %% [19] 重复的标签不能 reindex
 try:
-    t.interp(hours=1.5)  # 维度名写错
-except ValueError as err:
-    print("ValueError:", str(err)[:60])
-try:
-    xr.DataArray([1.0, 2.0, 3.0], dims="hour", coords={"hour": [0, 0, 3]}).reindex(hour=[0, 1, 3])
-except ValueError as err:
-    print("ValueError:", err)
-no_coord = xr.DataArray([0.0, 1.0, 4.0, 9.0], dims="x")  # 没有坐标：按下标 0、1、2、3 算
-print("没有坐标的导数:", no_coord.differentiate("x").values)
-try:
-    t.integrate(dim="hour")  # 参数名是 coord，不是 dim
-except TypeError as err:
-    print("TypeError:", err)
+    d = xr.DataArray([1.0, 2.0, 3.0], dims="hour", coords={"hour": [0, 0, 3]})
+    d.reindex(hour=[0, 3])
+except ValueError as e:
+    print(f"{type(e).__name__}: {e}")
+
+# %% [20] 没有坐标，就按 0、1、2 算
+print(xr.DataArray([0.0, 10.0, 20.0], dims="p").differentiate("p").values)
+
+# %% [21] 练一练
+print(float(t.interp(hour=7.5)))
+print(float(t.integrate("hour")))
