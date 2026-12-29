@@ -81,6 +81,7 @@ print(smooth[:5].round(2).values)
 # %% [15] 画出来比较
 import matplotlib.pyplot as plt
 
+plt.figure(figsize=(10, 5))
 plt.plot(temp.time, temp, color="gray", linewidth=1, label="daily")
 plt.plot(smooth.time, smooth, color="orange", label="7-day mean")
 plt.ylabel("temperature (degC)")

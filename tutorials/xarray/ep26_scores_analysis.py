@@ -117,7 +117,7 @@ for ax, name in zip(axes, ["A", "B"], strict=True):
     part.plot.line(x="exam", hue="student", marker="o", ax=ax)
     ax.set_title(f"class {name}")
     ax.set_xticks([1, 2, 3])
-    ax.set_ylim(50, 92)
+    ax.set_ylim(40, 92)
 plt.tight_layout()
 plt.show()
 
