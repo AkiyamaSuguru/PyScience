@@ -57,10 +57,11 @@ extend-exclude = [
     "tutorials/python/ep04_names_assignment.ipynb",
     "tutorials/python/ep09_flow_control.ipynb",
     "tutorials/python/ep14_functions_basics.ipynb",
+    "tutorials/python/ep28_comprehensions.ipynb",
 ]
 
 [tool.ruff.per-file-target-version]
-"tutorials/python/*" = "py314"  # the series runs on Python 3.15 (t-strings and so on)
+"tutorials/python/*" = "py315"  # the series runs on Python 3.15 (t-strings and so on)
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B"]
@@ -88,3 +89,4 @@ ignore = ["E741", "B905"]
 "tutorials/python/ep21_*" = ["B007"]
 "tutorials/python/ep23_*" = ["F601"]  # a repeated key is what the example shows
 "tutorials/python/ep25_*" = ["B033"]  # a repeated element is what the example shows
+"tutorials/python/ep30_*" = ["B007"]

@@ -50,5 +50,8 @@ uv run jupyter lab
 | 25 | 集合：去重与交并差，以及不能改的 frozendict | `ep25_sets_frozendict.ipynb` / `.py` |
 | 26 | 标准库里的专用容器：队列、计数器、默认字典与带名字的元组 | `ep26_collections.ipynb` / `.py` |
 | 27 | 怎样选对数据结构：数据变多时谁会变慢（时间复杂度） | `ep27_choose_structure.ipynb` / `.py` |
+| 28 | 一行造出列表、字典与集合：推导式 | `ep28_comprehensions.ipynb` / `.py` |
+| 29 | for 循环背后发生了什么：可迭代对象与迭代器 | `ep29_iterators.ipynb` / `.py` |
+| 30 | 要一个算一个：生成器 | `ep30_generators.ipynb` / `.py` |
 
 许可证：GPL-3.0-or-later。版权归 AkiyamaSuguru（PyScience）。
