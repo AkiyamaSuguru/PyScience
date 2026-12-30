@@ -74,12 +74,11 @@ r2 = daily_range(da.chunk(city=1))
 print(type(r2.data).__name__, r2.compute().values)
 
 # %% [9] 分块以后，最后几位可能不同
-rng = np.random.default_rng(0)
-v = xr.DataArray(rng.normal(15, 5, 100_000), dims="x")
-m1 = v.mean()
-m2 = v.chunk(x=10_000).mean().compute()
-print(m1.equals(m2), float(abs(m1 - m2)))
-print(np.allclose(m1, m2))
+v = xr.DataArray([0.1, 0.2, 0.3], dims="x")
+s1 = v.sum()
+s2 = v.chunk(x=(1, 2)).sum().compute()
+print(float(s1), float(s2), s1.equals(s2))
+print(np.allclose(s1, s2))
 
 # %% [10] 底层换成带单位的数组
 import pint_xarray  # noqa: F401
