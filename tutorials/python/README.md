@@ -53,5 +53,13 @@ uv run jupyter lab
 | 28 | 一行造出列表、字典与集合：推导式 | `ep28_comprehensions.ipynb` / `.py` |
 | 29 | for 循环背后发生了什么：可迭代对象与迭代器 | `ep29_iterators.ipynb` / `.py` |
 | 30 | 要一个算一个：生成器 | `ep30_generators.ipynb` / `.py` |
+| 31 | 自己定义一种数据类型：类与对象 | `ep31_classes.ipynb` / `.py` |
+| 32 | 一个类怎样借用另一个类：继承、查找顺序（MRO）与 super | `ep32_inheritance.ipynb` / `.py` |
+| 33 | 让自己的类型支持打印、比较和 +、*：特殊方法（上） | `ep33_special_methods.ipynb` / `.py` |
+| 34 | 让自己的类型支持 len、索引、for 和调用：特殊方法（下） | `ep34_containers.ipynb` / `.py` |
+| 35 | 点号背后发生了什么：property、描述器与 __slots__ | `ep35_attributes.ipynb` / `.py` |
+| 36 | 少写重复代码：dataclass、枚举与类型提示 | `ep36_dataclass.ipynb` / `.py` |
+| 37 | 把“该有哪些方法”写成约定：抽象基类与 Protocol | `ep37_abc_protocol.ipynb` / `.py` |
+| 38 | 类本身也是对象：type 与元类入门 | `ep38_metaclass.ipynb` / `.py` |
 
 许可证：GPL-3.0-or-later。版权归 AkiyamaSuguru（PyScience）。

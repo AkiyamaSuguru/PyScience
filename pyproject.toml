@@ -90,3 +90,7 @@ ignore = ["E741", "B905"]
 "tutorials/python/ep23_*" = ["F601"]  # a repeated key is what the example shows
 "tutorials/python/ep25_*" = ["B033"]  # a repeated element is what the example shows
 "tutorials/python/ep30_*" = ["B007"]
+"tutorials/python/ep32_*" = ["E721"]  # the pitfall compares types with ==
+"tutorials/python/ep33_*" = ["E711"]  # shows why None is compared with is
+"tutorials/python/ep34_*" = ["UP028"]  # the plain loop with yield is what the episode explains
+"tutorials/python/ep35_*" = ["B009", "B010", "F841"]  # getattr and setattr are the subject; a holds the objects being measured
