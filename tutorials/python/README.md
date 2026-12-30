@@ -64,5 +64,6 @@ uv run jupyter lab
 | 39 | 出错了怎么办：异常与回溯 | `ep39_exceptions.ipynb` / `.py` |
 | 40 | 保证收尾一定执行：with 语句与上下文管理器 | `ep40_with.ipynb` / `.py` |
 | 41 | 把数据存进文件再读回来：文本、CSV、JSON 与路径 | `ep41_files.ipynb` / `.py` |
+| 42 | 把代码拆成多个文件：模块、包、import 与虚拟环境 | `ep42_modules.ipynb` / `.py` |
 
 许可证：GPL-3.0-or-later。版权归 AkiyamaSuguru（PyScience）。

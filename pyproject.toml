@@ -58,6 +58,7 @@ extend-exclude = [
     "tutorials/python/ep09_flow_control.ipynb",
     "tutorials/python/ep14_functions_basics.ipynb",
     "tutorials/python/ep28_comprehensions.ipynb",
+    "tutorials/python/ep42_modules.ipynb",
 ]
 
 [tool.ruff.per-file-target-version]
