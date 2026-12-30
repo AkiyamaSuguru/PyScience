@@ -55,7 +55,11 @@ src = ["src", "tests"]
 # notebooks with a cell that is a SyntaxError on purpose; the .py twin of each is still checked
 extend-exclude = [
     "tutorials/python/ep04_names_assignment.ipynb",
+    "tutorials/python/ep09_flow_control.ipynb",
 ]
+
+[tool.ruff.per-file-target-version]
+"tutorials/python/*" = "py314"  # the series runs on Python 3.15 (t-strings and so on)
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B"]
@@ -72,3 +76,7 @@ ignore = ["E741", "B905"]
 # single episodes whose code shows the very mistake the rule is about (named one by one, so the rules stay on elsewhere)
 "tutorials/python/ep03_*" = ["F632"]  # "is" between constants, shown as the mistake
 "tutorials/python/ep05_*" = ["F841"]  # rebinding a parameter does not reach the caller
+"tutorials/python/ep09_*" = ["B007"]  # a loop that only counts
+"tutorials/python/ep10_*" = ["UP012"]  # the encoding is written out because it is the topic
+"tutorials/python/ep11_*" = ["B007"]
+"tutorials/python/ep12_*" = ["B007", "UP012"]

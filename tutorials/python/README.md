@@ -28,5 +28,13 @@ uv run jupyter lab
 | 3 | 每个值都是一个“对象”：身份、类型与值 | `ep03_objects.ipynb` / `.py` |
 | 4 | 名字与赋值：变量不是盒子，是贴在对象上的标签 | `ep04_names_assignment.ipynb` / `.py` |
 | 5 | 能改与不能改：改了 b，a 为什么也变了（可变与不可变） | `ep05_mutable_immutable.ipynb` / `.py` |
+| 6 | 整数：为什么 Python 的整数不会溢出 | `ep06_integers.ipynb` / `.py` |
+| 7 | 小数：0.1 + 0.2 为什么不等于 0.3（浮点数与复数） | `ep07_floats.ipynb` / `.py` |
+| 8 | 真与假、空值 None 与比较 | `ep08_truth_none.ipynb` / `.py` |
+| 9 | 让程序做判断和重复：if、while、for 与 match | `ep09_flow_control.ipynb` / `.py` |
+| 10 | 文字在电脑里怎么存：字符编号与 UTF-8 编码（字符串上） | `ep10_strings_unicode.ipynb` / `.py` |
+| 11 | 处理文字：字符串的常用方法与格式化（字符串下） | `ep11_string_methods.ipynb` / `.py` |
+| 12 | 直接处理字节：bytes、bytearray 与不复制的 memoryview | `ep12_bytes_memoryview.ipynb` / `.py` |
+| 13 | 按规则找文字：正则表达式 | `ep13_regex.ipynb` / `.py` |
 
 许可证：GPL-3.0-or-later。版权归 AkiyamaSuguru（PyScience）。
