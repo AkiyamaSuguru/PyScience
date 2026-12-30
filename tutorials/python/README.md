@@ -36,5 +36,9 @@ uv run jupyter lab
 | 11 | 处理文字：字符串的常用方法与格式化（字符串下） | `ep11_string_methods.ipynb` / `.py` |
 | 12 | 直接处理字节：bytes、bytearray 与不复制的 memoryview | `ep12_bytes_memoryview.ipynb` / `.py` |
 | 13 | 按规则找文字：正则表达式 | `ep13_regex.ipynb` / `.py` |
+| 14 | 函数（上）：把一段代码打包——定义、参数与返回值 | `ep14_functions_basics.ipynb` / `.py` |
+| 15 | 函数（中）：名字在哪里找——作用域与闭包 | `ep15_scope_closure.ipynb` / `.py` |
+| 16 | 函数（下）：函数也能当数据用——高阶函数、lambda 与递归 | `ep16_functions_as_objects.ipynb` / `.py` |
+| 17 | 装饰器：不改函数本身，给它加上新功能 | `ep17_decorators.ipynb` / `.py` |
 
 许可证：GPL-3.0-or-later。版权归 AkiyamaSuguru（PyScience）。

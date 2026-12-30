@@ -56,6 +56,7 @@ src = ["src", "tests"]
 extend-exclude = [
     "tutorials/python/ep04_names_assignment.ipynb",
     "tutorials/python/ep09_flow_control.ipynb",
+    "tutorials/python/ep14_functions_basics.ipynb",
 ]
 
 [tool.ruff.per-file-target-version]
@@ -80,3 +81,6 @@ ignore = ["E741", "B905"]
 "tutorials/python/ep10_*" = ["UP012"]  # the encoding is written out because it is the topic
 "tutorials/python/ep11_*" = ["B007"]
 "tutorials/python/ep12_*" = ["B007", "UP012"]
+"tutorials/python/ep14_*" = ["B006", "F841"]  # the mutable default argument and the missing return are the topic
+"tutorials/python/ep15_*" = ["F823", "F841", "B023"]  # UnboundLocalError and late binding are the topic
+"tutorials/python/ep17_*" = ["B007"]
