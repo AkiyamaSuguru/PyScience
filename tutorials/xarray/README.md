@@ -84,7 +84,3 @@ uv run --with xarray --with dask --with pint-xarray --with scipy python ep29_eco
 | 第 27 集 | 实战三：抛体运动的参数扫描 | [`ep27_projectile_sweep.py`](ep27_projectile_sweep.py) |
 | 第 28 集 | 回望设计理念（上）：名字、标签与对齐 | [`ep28_design_review.py`](ep28_design_review.py) |
 | 第 29 集 | 回望设计理念（下）：xarray 在生态里的位置 | [`ep29_ecosystem.py`](ep29_ecosystem.py) |
-
-## 旧文件
-
-`pyscience_xr_data.py` 是旧版代码用来生成数据的脚本，现在的各集都不再用它，只留作参考。
