@@ -45,5 +45,10 @@ uv run jupyter lab
 | 20 | 元组：不能改的序列，与一次拆开多个值（解包） | `ep20_tuple_unpacking.ipynb` / `.py` |
 | 21 | 按位置取数据：索引、切片与 range | `ep21_slicing_range.ipynb` / `.py` |
 | 22 | 复制的三种程度：赋值、浅拷贝与深拷贝 | `ep22_copy.ipynb` / `.py` |
+| 23 | 字典（上）：用名字（键）找数据 | `ep23_dict_basics.ipynb` / `.py` |
+| 24 | 字典（下）：字典为什么这么快——哈希表 | `ep24_hash_table.ipynb` / `.py` |
+| 25 | 集合：去重与交并差，以及不能改的 frozendict | `ep25_sets_frozendict.ipynb` / `.py` |
+| 26 | 标准库里的专用容器：队列、计数器、默认字典与带名字的元组 | `ep26_collections.ipynb` / `.py` |
+| 27 | 怎样选对数据结构：数据变多时谁会变慢（时间复杂度） | `ep27_choose_structure.ipynb` / `.py` |
 
 许可证：GPL-3.0-or-later。版权归 AkiyamaSuguru（PyScience）。

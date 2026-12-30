@@ -86,3 +86,5 @@ ignore = ["E741", "B905"]
 "tutorials/python/ep17_*" = ["B007"]
 "tutorials/python/ep20_*" = ["UP034"]  # (1) and (1,) side by side: the comma makes the tuple
 "tutorials/python/ep21_*" = ["B007"]
+"tutorials/python/ep23_*" = ["F601"]  # a repeated key is what the example shows
+"tutorials/python/ep25_*" = ["B033"]  # a repeated element is what the example shows
