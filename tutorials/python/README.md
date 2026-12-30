@@ -25,5 +25,8 @@ uv run jupyter lab
 |---|---|---|
 | 1 | Python 是什么：从一行代码到运行结果 | `ep01_what_is_python.ipynb` / `.py` |
 | 2 | 设计哲学初见：Python 背后的四个基本想法 | `ep02_design_ideas.ipynb` / `.py` |
+| 3 | 每个值都是一个“对象”：身份、类型与值 | `ep03_objects.ipynb` / `.py` |
+| 4 | 名字与赋值：变量不是盒子，是贴在对象上的标签 | `ep04_names_assignment.ipynb` / `.py` |
+| 5 | 能改与不能改：改了 b，a 为什么也变了（可变与不可变） | `ep05_mutable_immutable.ipynb` / `.py` |
 
 许可证：GPL-3.0-or-later。版权归 AkiyamaSuguru（PyScience）。

@@ -52,6 +52,10 @@ addopts = "-ra"
 [tool.ruff]
 line-length = 100
 src = ["src", "tests"]
+# notebooks with a cell that is a SyntaxError on purpose; the .py twin of each is still checked
+extend-exclude = [
+    "tutorials/python/ep04_names_assignment.ipynb",
+]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B"]
@@ -65,3 +69,6 @@ ignore = ["E741", "B905"]
 # taught, type("...") as taught, Print("hi") as the error the video demonstrates, "a is b" shown by the
 # notebook, and "import this" run twice to show that a module only runs on its first import)
 "tutorials/python/*" = ["E402", "I001", "B018", "UP003", "F821", "B015", "F401", "F811"]
+# single episodes whose code shows the very mistake the rule is about (named one by one, so the rules stay on elsewhere)
+"tutorials/python/ep03_*" = ["F632"]  # "is" between constants, shown as the mistake
+"tutorials/python/ep05_*" = ["F841"]  # rebinding a parameter does not reach the caller
