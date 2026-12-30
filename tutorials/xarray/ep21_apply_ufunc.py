@@ -121,8 +121,17 @@ def rescale_all(a):
 r2 = xr.apply_ufunc(rescale_all, temps, input_core_dims=[["hour"]], output_core_dims=[["hour"]])
 print(np.allclose(r, r2))
 
+# %% [12] 结果的维度顺序会变
+t2 = temps.transpose("hour", "city", "day")
+r3 = xr.apply_ufunc(
+    rescale, t2, input_core_dims=[["hour"]], output_core_dims=[["hour"]], vectorize=True
+)
+print(t2.dims)
+print(r3.dims)
+print(r3.transpose("hour", "city", "day").dims)
 
-# %% [12] 第三种：长度会变
+
+# %% [13] 第三种：长度会变
 def every_two_hours(y):
     """
     把每 4 小时一个的 6 个数，插值成每 2 小时一个的 11 个数。
@@ -139,7 +148,7 @@ def every_two_hours(y):
     """
     return np.interp(np.arange(0, 21, 2), [0, 4, 8, 12, 16, 20], y)
 
-# %% [13] 还叫 hour 会怎样
+# %% [14] 还叫 hour 会怎样
 try:
     xr.apply_ufunc(
         every_two_hours,
@@ -151,7 +160,7 @@ try:
 except ValueError as e:
     print(f"{type(e).__name__}: {e}")
 
-# %% [14] 给新的维度换个名字
+# %% [15] 给新的维度换个名字
 h2 = xr.apply_ufunc(
     every_two_hours,
     temps,
@@ -162,7 +171,7 @@ h2 = xr.apply_ufunc(
 print(h2.sizes)
 print(h2.sel(city="Beijing", day=1).values)
 
-# %% [15] 名字不变，允许长度变
+# %% [16] 名字不变，允许长度变
 h3 = xr.apply_ufunc(
     every_two_hours,
     temps,
@@ -175,7 +184,7 @@ print(h3.dims, h3.shape)
 print(float(h3.sel(city="Shanghai", day=2, hour=10)))
 
 
-# %% [16] 函数还有别的参数
+# %% [17] 函数还有别的参数
 def longest_above(y, limit):
     """
     最长连续有几个数大于 limit。
@@ -194,14 +203,14 @@ def longest_above(y, limit):
     """
     return longest_warm(y - limit)
 
-# %% [17] 用 kwargs 传进去
+# %% [18] 用 kwargs 传进去
 w5 = xr.apply_ufunc(
     longest_above, temps, input_core_dims=[["hour"]], vectorize=True, kwargs={"limit": 5}
 )
 print(w5.to_pandas())
 
 
-# %% [18] 两个输入
+# %% [19] 两个输入
 def corr(a, b):
     """
     两条数据的相关系数。
@@ -218,7 +227,7 @@ def corr(a, b):
     """
     return np.corrcoef(a, b)[0, 1]
 
-# %% [19] 每个输入各写一组核心维度
+# %% [20] 每个输入各写一组核心维度
 s = xr.apply_ufunc(
     corr,
     temps.sel(city="Beijing", drop=True),
@@ -228,7 +237,17 @@ s = xr.apply_ufunc(
 )
 print(s.round(3).to_series())
 
-# %% [20] 数一数函数被调用了几次
+# %% [21] 一个有城市，一个没有
+s2 = xr.apply_ufunc(
+    corr,
+    temps,
+    temps.sel(city="Beijing", drop=True),
+    input_core_dims=[["hour"], ["hour"]],
+    vectorize=True,
+)
+print(s2.round(3).to_pandas())
+
+# %% [22] 数一数函数被调用了几次
 calls = []
 
 
@@ -249,7 +268,7 @@ def rescale_count(a):
     calls.append(1)
     return rescale_all(a)
 
-# %% [21] 三种 vectorize
+# %% [23] 三种 vectorize
 for how in [True, ["city"], False]:
     calls.clear()
     xr.apply_ufunc(
@@ -261,14 +280,14 @@ for how in [True, ["city"], False]:
     )
     print(how, len(calls))
 
-# %% [22] 切了块的数据
+# %% [24] 切了块的数据
 try:
     blocks = temps.chunk(city=1)
     xr.apply_ufunc(longest_warm, blocks, input_core_dims=[["hour"]], vectorize=True)
 except ValueError as e:
     print(f"{type(e).__name__}: {e}")
 
-# %% [23] 告诉它可以一块一块地算
+# %% [25] 告诉它可以一块一块地算
 lazy = xr.apply_ufunc(
     longest_warm,
     blocks,
@@ -279,5 +298,32 @@ lazy = xr.apply_ufunc(
 )
 print(type(lazy.data).__name__, lazy.compute().equals(warm))
 
-# %% [24] 练一练
+# %% [26] 核心维度被切开了
+try:
+    cut = temps.chunk(hour=3)
+    xr.apply_ufunc(
+        longest_warm,
+        cut,
+        input_core_dims=[["hour"]],
+        vectorize=True,
+        dask="parallelized",
+        output_dtypes=[int],
+    )
+except ValueError as e:
+    print(f"{type(e).__name__}: {e}")
+
+# %% [27] 把核心维度合成一块
+whole = cut.chunk(hour=-1)
+print(cut.chunksizes["hour"], whole.chunksizes["hour"])
+ok = xr.apply_ufunc(
+    longest_warm,
+    whole,
+    input_core_dims=[["hour"]],
+    vectorize=True,
+    dask="parallelized",
+    output_dtypes=[int],
+)
+print(ok.compute().equals(warm))
+
+# %% [28] 练一练
 print(xr.apply_ufunc(longest_warm, temps, input_core_dims=[["day"]], vectorize=True).to_pandas())

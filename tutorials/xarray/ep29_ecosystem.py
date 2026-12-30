@@ -73,31 +73,44 @@ print(type(r1.data).__name__, r1.values)
 r2 = daily_range(da.chunk(city=1))
 print(type(r2.data).__name__, r2.compute().values)
 
-# %% [9] 底层换成带单位的数组
+# %% [9] 分块以后，最后几位可能不同
+rng = np.random.default_rng(0)
+v = xr.DataArray(rng.normal(15, 5, 100_000), dims="x")
+m1 = v.mean()
+m2 = v.chunk(x=10_000).mean().compute()
+print(m1.equals(m2), float(abs(m1 - m2)))
+print(np.allclose(m1, m2))
+
+# %% [10] 底层换成带单位的数组
 import pint_xarray  # noqa: F401
 
 r3 = daily_range(da.pint.quantify())
 print(type(r3.data).__name__, r3.pint.units)
 print(r3.pint.dequantify().values)
 
-# %% [10] 数组 API 标准
+# %% [11] 数组 API 标准
 print(hasattr(da.data, "__array_namespace__"))
 print(hasattr(da.chunk(city=1).data, "__array_namespace__"))
 
-# %% [11] 算法交给 SciPy
+# %% [12] 算法交给 SciPy
 print(da.interp(hour=9).values)
 
-# %% [12] 带单位的数，不能随便加
+# %% [13] 带单位的数，不能随便加
 try:
     da.pint.quantify() + 1
 except Exception as e:
     print(f"{type(e).__name__}: {e}")
 
-# %% [13] NumPy 的函数，也认得 xarray
+# %% [14] 用 values 取数，单位就没了
+q = da.pint.quantify()
+numbers = q.values
+print(type(numbers).__name__)
+
+# %% [15] NumPy 的函数，也认得 xarray
 s = np.sqrt(xr.DataArray([4.0, 9.0], dims="x", coords={"x": [10, 20]}))
 print(type(s).__name__, s.values, s.x.values)
 
-# %% [14] 用一行回顾整个系列
+# %% [16] 用一行回顾整个系列
 temps = xr.DataArray(
     [
         [[-6.2, -7.5, 0.9, -2.8], [-6.3, -8.0, 1.5, -2.1]],
@@ -109,6 +122,6 @@ temps = xr.DataArray(
 )
 print(temps.sel(city="Shanghai").max("hour").mean("day").round(2).values)
 
-# %% [15] 最后一题
+# %% [17] 最后一题
 hot = temps.max("hour")
 print(hot.idxmax("day").to_series())

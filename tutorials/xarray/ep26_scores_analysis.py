@@ -13,13 +13,28 @@ PyScience · xarray 系列 第 26 集：实战二：两个班级的三次考试
 也可以逐格复制进 Jupyter 笔记本。
 """
 
-# %% [1] 三次考试，三个 CSV
+# %% [1] 导入
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
 import xarray as xr
 
+# %% [2] 小例子：2 名学生、2 门课、2 次考试
+names = {"student": ["S1", "S2"], "subject": ["Math", "English"]}
+e1 = xr.DataArray([[80.0, 90.0], [70.0, 60.0]], dims=("student", "subject"), coords=names)
+e2 = xr.DataArray([[85.0, np.nan], [75.0, 65.0]], dims=("student", "subject"), coords=names)
+both = xr.concat([e1, e2], dim="exam", join="exact").assign_coords(exam=[1, 2])
+print(both.sizes)
+
+# %% [3] 加权平均和排名
+w = xr.DataArray([3, 1], dims="subject", coords={"subject": ["Math", "English"]})
+avg = both.weighted(w).mean("subject")
+print(avg.to_pandas())
+print((-avg).rank("student").to_pandas())
+
+# %% [4] 三次考试，三个 CSV
 exam1 = """student,Chinese,Math,English
 A01,86,70,64
 A02,90,81,75
@@ -47,7 +62,7 @@ for k, text in enumerate([exam1, exam2, exam3], start=1):
     Path(f"exam{k}.csv").write_text(text, encoding="utf-8")
 
 
-# %% [2] 读一张表
+# %% [5] 读一张表
 def read_exam(k):
     """
     读第 k 次考试的成绩。
@@ -65,17 +80,17 @@ def read_exam(k):
     df = pd.read_csv(f"exam{k}.csv", index_col="student")
     return xr.DataArray(df, dims=("student", "subject"), name="score")
 
-# %% [3] 三张表的学生一样多吗
+# %% [6] 三张表的学生一样多吗
 tables = [read_exam(k) for k in [1, 2, 3]]
 for a in tables:
     print(a.sizes["student"], a.student.values)
 
-# %% [4] 第 1 步：沿 exam 拼起来
+# %% [7] 第 1 步：沿 exam 拼起来
 score = xr.concat(tables, dim="exam", join="outer").assign_coords(exam=[1, 2, 3])
 print(score.sizes)
 print(score.isnull().sum("subject").to_pandas())
 
-# %% [5] 第 2 步：合并班级信息
+# %% [8] 第 2 步：合并班级信息
 roster = xr.Dataset(
     {"class_name": ("student", ["A", "A", "A", "B", "B", "B", "B"])},
     coords={"student": ["A01", "A02", "A03", "B01", "B02", "B03", "B04"]},
@@ -83,34 +98,50 @@ roster = xr.Dataset(
 ds = xr.merge([score.to_dataset(name="score"), roster], join="inner").set_coords("class_name")
 print(ds.coords)
 
-# %% [6] 第 3 步：加权总分
+# %% [9] 想知道谁还没有成绩
+who = xr.merge([score.to_dataset(name="score"), roster], join="outer")
+print(who.score.count(["exam", "subject"]).to_series())
+
+# %% [10] 第 3 步：加权总分
 credit = xr.DataArray([5, 4, 3], dims="subject", coords={"subject": ["Math", "Chinese", "English"]})
 ds["total"] = ds.score.weighted(credit).mean("subject")
 print(ds.total.round(1).to_pandas())
 
-# %% [7] 手算核对两格
+# %% [11] 手算核对两格
 print(round((86 * 4 + 70 * 5 + 64 * 3) / 12, 1))
 print(round((91 * 4 + 78 * 3) / 7, 1))
 
-# %% [8] 第 4 步：排名
+# %% [12] 用 pandas 也能算
+long = score.to_series().dropna().reset_index()
+long["credit"] = long["subject"].map({"Math": 5, "Chinese": 4, "English": 3})
+long["points"] = long["score"] * long["credit"]
+s = long.groupby(["exam", "student"])[["points", "credit"]].sum()
+res = s["points"] / s["credit"]
+print(round(res.loc[(1, "A01")], 1), round(res.loc[(2, "A02")], 1))
+print(len(res), "行，xarray 有", ds.total.size, "格")
+
+# %% [13] 第 4 步：排名
 ds["rank"] = (-ds.total).rank("student")
 print(ds["rank"].to_pandas())
 
-# %% [9] 第 5 步：两个班比较
+# %% [14] 名次变成比例
+print(ds.total.sel(exam=3).rank("student", pct=True).round(2).to_series())
+
+# %% [15] 第 5 步：两个班比较
 print(ds.total.groupby("class_name").mean().round(1).to_pandas())
 print(ds.score.sel(exam=3).groupby("class_name").mean().round(1).to_pandas())
 
-# %% [10] 各分数段有几个人
+# %% [16] 各分数段有几个人
 last = ds.total.sel(exam=3)
 level = last.groupby_bins(last, [0, 70, 80, 90, 100])
 print(level.count().to_series())
 
-# %% [11] 第 6 步：谁进步最多
+# %% [17] 第 6 步：谁进步最多
 gain = ds.total.sel(exam=3) - ds.total.sel(exam=1)
 print(gain.round(1).to_series())
 print(gain.idxmax("student").values)
 
-# %% [12] 第 7 步：画图
+# %% [18] 第 7 步：画图
 fig, axes = plt.subplots(1, 2, figsize=(10, 4), sharey=True)
 for ax, name in zip(axes, ["A", "B"], strict=True):
     part = ds.total.where(ds.class_name == name, drop=True)
@@ -121,19 +152,31 @@ for ax, name in zip(axes, ["A", "B"], strict=True):
 plt.tight_layout()
 plt.show()
 
-# %% [13] 第 8 步：导出成表格
+# %% [19] 第 8 步：导出成表格
 table = ds[["total", "rank"]].to_dataframe().round(1)
 table.to_csv("result.csv")
 print(table.head(4))
 
-# %% [14] 坑：把缺考当成 0 分
+# %% [20] 坑：把缺考当成 0 分
 wrong = ds.score.fillna(0).weighted(credit).mean("subject")
 print(ds.total.sel(exam=3).groupby("class_name").mean().round(1).values)
 print(wrong.sel(exam=3).groupby("class_name").mean().round(1).values)
 
-# %% [15] 坑：排名忘了取负号
+# %% [21] 坑：排名忘了取负号
 print(ds.total.sel(exam=1).rank("student").to_series())
 
-# %% [16] 练一练
+# %% [22] 坑：名单对不上，又要求完全一样
+try:
+    xr.merge([score.to_dataset(name="score"), roster], join="exact")
+except xr.AlignmentError as e:
+    print(f"{type(e).__name__}: {e}")
+
+# %% [23] 坑：新维度没有标签
+bare = xr.concat(tables, dim="exam", join="outer")
+print(list(bare.coords))
+print(bare.sel(exam=1, student="A01").values)
+print(score.sel(exam=1, student="A01").values)
+
+# %% [24] 练一练
 sub = ds.score.sel(exam=3) - ds.score.sel(exam=1)
 print(sub.mean("student").round(1).to_series())

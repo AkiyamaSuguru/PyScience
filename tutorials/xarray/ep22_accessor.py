@@ -138,14 +138,18 @@ print(da.temp.to_fahrenheit().values)
 print(da.temp.daily_range().values)
 print(int(da.temp.hot_days()), int(da.temp.hot_days(limit=8)))
 
-# %% [8] 多一个城市，不用改
+# %% [8] 同一个数组，工具箱只建一次
+print(type(da.temp).__name__)
+print(da.temp is da.temp)
+
+# %% [9] 多一个城市，不用改
 two = xr.concat([da, da + 10], dim="city", join="exact")
 two = two.assign_coords(city=["Beijing", "Shanghai"])
 print(two.temp.daily_range().to_pandas())
 print(two.temp.hot_days(limit=8).to_series())
 
 
-# %% [9] 给 Dataset 也做一个
+# %% [10] 给 Dataset 也做一个
 @xr.register_dataset_accessor("weather")
 class WeatherAccessor:
     """
@@ -173,18 +177,18 @@ class WeatherAccessor:
         """
         return xr.Dataset({"temp": self.ds.temp.mean(), "rain": self.ds.rain.sum()})
 
-# %% [10] 用一下
+# %% [11] 用一下
 ds2 = xr.Dataset({"temp": ("day", [3.0, 5.0, 4.0]), "rain": ("day", [0.0, 6.0, 2.0])})
 print(ds2.weather.summary())
 
-# %% [11] 少一个变量
+# %% [12] 少一个变量
 try:
     ds2.drop_vars("rain").weather.summary()
 except RuntimeError as e:
     print(f"{type(e).__name__}: {e}")
 
 
-# %% [12] 从里往外读，和从左往右读
+# %% [13] 从里往外读，和从左往右读
 def first_days(x, n):
     """
     取前 n 天。
@@ -203,18 +207,27 @@ def first_days(x, n):
     """
     return x.isel(day=slice(0, n))
 
-# %% [13] 用 pipe 串起来
+# %% [14] 用 pipe 串起来
 print(to_fahrenheit(first_days(da, 1)).values)
 print(da.pipe(first_days, 1).pipe(to_fahrenheit).values)
 
-# %% [14] pint-xarray：带着单位计算
+# %% [15] pint-xarray：带着单位计算
 import pint_xarray  # noqa: F401
 
 q = da.pint.quantify("degC")
 print(q.pint.units)
 print(q.pint.to("degF").pint.dequantify().values)
 
-# %% [15] 单位不合理，就报错
+# %% [16] 两个摄氏温度相加
+try:
+    q + q
+except Exception as e:
+    print(f"{type(e).__name__}: {e}")
+
+# %% [17] 两个摄氏温度相减
+print((q.max("hour") - q.min("hour")).pint.units)
+
+# %% [18] 单位不合理，就报错
 try:
     length = xr.DataArray([1.0, 2.0], dims="p").pint.quantify("m")
     weight = xr.DataArray([3.0, 4.0], dims="p").pint.quantify("kg")
@@ -222,25 +235,32 @@ try:
 except Exception as e:
     print(f"{type(e).__name__}: {e}")
 
-# %% [16] 合理的运算，单位自动变
+# %% [19] 合理的运算，单位自动变
 seconds = xr.DataArray([2.0, 4.0], dims="p").pint.quantify("s")
 print((length / seconds).pint.units)
 
-# %% [17] cf-xarray：按标准名找变量
+# %% [20] cf-xarray：按标准名找变量
 import cf_xarray  # noqa: F401
 
 ds = xr.Dataset({"t2m": da.assign_attrs(standard_name="air_temperature")})
 print(ds.cf["air_temperature"].name)
 
-# %% [18] 没有登记过的名字
+# %% [21] 没有登记过的名字
 try:
     print(da.wind)
 except AttributeError as e:
     print(f"{type(e).__name__}: {e}")
 
-# %% [19] 同一个名字登记两次
+# %% [22] 同一个名字登记两次
 again = xr.register_dataarray_accessor("temp")(TempAccessor)
 
-# %% [20] 练一练
+# %% [23] 想用继承代替
+try:
+    class MyArray(xr.DataArray):
+        """想在 DataArray 上直接加方法。"""
+except AttributeError as e:
+    print(f"{type(e).__name__}: {e}")
+
+# %% [24] 练一练
 print(da.temp.to_fahrenheit().temp.daily_range().values)
 print(np.array([8.0, 9.0]) * 9 / 5)

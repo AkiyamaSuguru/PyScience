@@ -31,7 +31,7 @@ uv run --with xarray --with matplotlib --with numbagg python ep14_rolling_coarse
 uv run --with xarray --with scipy --with matplotlib python ep15_interp_calculus.py
 uv run --with xarray --with scipy --with matplotlib python ep16_fitting.py
 uv run --with xarray --with matplotlib python ep17_plotting.py
-uv run --with xarray --with netcdf4 python ep18_netcdf.py
+uv run --with xarray --with netcdf4 --with scipy python ep18_netcdf.py
 uv run --with xarray --with netcdf4 --with dask --with zarr python ep19_zarr_batch.py
 uv run --with xarray --with dask --with netcdf4 python ep20_dask.py
 uv run --with xarray --with dask python ep21_apply_ufunc.py

@@ -39,7 +39,15 @@ print(t.interp(hour=[9, 10], kwargs={"fill_value": "extrapolate"}).round(3).valu
 print(t.interp(hour=[1, 4, 5], method="nearest").values)
 print(t.interp(hour=[1, 4, 5], method="cubic").round(3).values)
 
-# %% [7] 画出两种插值
+# %% [7] 两个城市一起估计
+ab = xr.DataArray(
+    [[2.0, 5.0, 8.0, 6.0], [10.0, 12.0, 15.0, 13.0]],
+    dims=("city", "hour"),
+    coords={"city": ["A", "B"], "hour": [0, 3, 6, 9]},
+)
+print(ab.interp(hour=4.5).to_series())
+
+# %% [8] 画出两种插值
 import matplotlib.pyplot as plt
 
 fine = np.linspace(0, 9, 91)
@@ -51,72 +59,82 @@ plt.ylabel("temperature (degC)")
 plt.legend()
 plt.show()
 
-# %% [8] A 城整点记，B 城半点记
+# %% [9] A 城整点记，B 城半点记
 a = xr.DataArray([3.0, 2.0, 1.0, 2.0], dims="hour", coords={"hour": [0, 1, 2, 3]})
 b = xr.DataArray([7.0, 8.0, 6.0], dims="hour", coords={"hour": [0.5, 1.5, 2.5]})
 print((a - b).sizes)
 print(b.reindex_like(a).values)
 
-# %% [9] 插值到 A 的时刻上
+# %% [10] 插值到 A 的时刻上
 b2 = b.interp_like(a)
 print(b2.values)
 print((a - b2).values)
 
-# %% [10] 沿坐标求导
+# %% [11] 沿坐标求导
 x = np.array([0.0, 1.0, 2.0, 3.0, 4.0])
 y = xr.DataArray(x**2, dims="x", coords={"x": x})
 print(y.values)
 print(y.differentiate("x").values)
 
-# %% [11] 间距变了，斜率也变
+# %% [12] 间距变了，斜率也变
 y2 = y.assign_coords(x=y.x * 100)
 print(y2.differentiate("x").values)
 
-# %% [12] 间距不相等
+# %% [13] 间距不相等
 u = np.array([0.0, 1.0, 2.0, 4.0])
 v = xr.DataArray(u**2, dims="x", coords={"x": u})
 print(v.differentiate("x").values)
 
-# %% [13] 沿坐标积分
+# %% [14] 沿坐标积分
 line = xr.DataArray([0.0, 1.0, 2.0, 3.0], dims="x", coords={"x": [0, 1, 2, 3]})
 print(float(line.integrate("x")))
 print((0 + 1) / 2 * 1 + (1 + 2) / 2 * 1 + (2 + 3) / 2 * 1)
 
-# %% [14] 一路积下去
+# %% [15] 一路积下去
 print(line.cumulative_integrate("x").values)
 
-# %% [15] 点越密，越准
+# %% [16] 点越密，越准
 for n in [5, 11, 101]:
     s = np.linspace(0, np.pi, n)
     wave = xr.DataArray(np.sin(s), dims="x", coords={"x": s})
     print(n, round(float(wave.integrate("x")), 5))
 
-# %% [16] 沿两个方向积分
+# %% [17] 沿两个方向积分
 gx = xr.DataArray([0.0, 1.0, 2.0], dims="x", coords={"x": [0.0, 1.0, 2.0]})
 gy = xr.DataArray([0.0, 1.0], dims="y", coords={"y": [0.0, 1.0]})
 z = gx + gy
 print(float(z.integrate(["x", "y"])))
 
-# %% [17] 时间坐标：说明单位
+# %% [18] 时间坐标：说明单位
 hours = pd.date_range("2026-03-01", periods=4, freq="h")
 warm = xr.DataArray([1.0, 3.0, 4.0, 4.0], dims="time", coords={"time": hours})
 print(warm.differentiate("time").values)
 print(warm.differentiate("time", datetime_unit="h").values)
 
-# %% [18] 对时间积分
+# %% [19] 什么时候升温最快
+speed = warm.differentiate("time", datetime_unit="h")
+print(speed.idxmax("time").dt.hour.values)
+
+# %% [20] 对时间积分
 total = warm.integrate("time", datetime_unit="h")
 print(float(total), round(float(total) / 3, 3), float(warm.mean()))
 
-# %% [19] 重复的标签不能 reindex
+# %% [21] 重复的标签不能 reindex
 try:
     d = xr.DataArray([1.0, 2.0, 3.0], dims="hour", coords={"hour": [0, 0, 3]})
     d.reindex(hour=[0, 3])
 except ValueError as e:
     print(f"{type(e).__name__}: {e}")
 
-# %% [20] 没有坐标，就按 0、1、2 算
+# %% [22] 没有坐标，就按 0、1、2 算
 print(xr.DataArray([0.0, 10.0, 20.0], dims="p").differentiate("p").values)
 
-# %% [21] 练一练
+# %% [23] 参数名不叫 dim
+try:
+    t.integrate(dim="hour")
+except TypeError as e:
+    print(f"{type(e).__name__}: {e}")
+
+# %% [24] 练一练
 print(float(t.interp(hour=7.5)))
 print(float(t.integrate("hour")))

@@ -41,8 +41,16 @@ line = "# city: Beijing"
 key, value = line[1:].split(":", 1)
 print(key.strip(), value.strip())
 
+# %% [3] 把所有文件头收进一个字典
+meta = {}
+for line in bj.splitlines():
+    if line.startswith("#"):
+        key, value = line[1:].split(":", 1)
+        meta[key.strip()] = value.strip()
+print(meta)
 
-# %% [3] 写一个读文件的函数
+
+# %% [4] 写一个读文件的函数
 def read_one(path):
     """
     读一个带文件头的 CSV，变成 Dataset。
@@ -67,17 +75,17 @@ def read_one(path):
     ds.temp.attrs["units"] = meta["units"]
     return ds.expand_dims(city=[meta["city"]])
 
-# %% [4] 先试一个文件
+# %% [5] 先试一个文件
 print(read_one("raw/Beijing.csv"))
 
-# %% [5] 找到所有文件，再拼起来
+# %% [6] 找到所有文件，再拼起来
 files = sorted(Path("raw").glob("*.csv"))
 print([p.name for p in files])
 both = xr.concat([read_one(p) for p in files], dim="city", join="exact")
 print(both.temp.to_pandas())
 print(both.temp.attrs)
 
-# %% [6] 写 6 个文件：2 个城市 × 3 个月
+# %% [7] 写 6 个文件：2 个城市 × 3 个月
 Path("months").mkdir(exist_ok=True)
 base = {"Beijing": -2, "Shanghai": 6}
 for city in base:
@@ -88,22 +96,65 @@ for city in base:
         Path(f"months/{city}_{month}.csv").write_text(text, encoding="utf-8")
 print(len(list(Path("months").glob("*.csv"))))
 
-# %% [7] 打开一个看看
+# %% [8] 打开一个看看
 print(Path("months/Beijing_1.csv").read_text(encoding="utf-8")[:75])
 
-# %% [8] 自动拼好
+# %% [9] 自动拼好
 parts = [read_one(p) for p in sorted(Path("months").glob("*.csv"))]
 allday = xr.combine_by_coords(parts, join="exact")
 print(allday.sizes)
 print(allday.temp.groupby("date.month").mean().round(2).to_pandas())
 
-# %% [9] 每个城市存成一个 netCDF 文件
+# %% [10] 文件头再复杂一点
+gz = """# city: Guangzhou
+# lat: 23.1
+# units: temp=degC, hum=%
+date,temp,hum
+2026-01-01,14.0,70
+2026-01-02,15.0,72
+"""
+Path("rich.csv").write_text(gz, encoding="utf-8")
+
+
+# %% [11] 几个单位，加上纬度
+def read_rich(path):
+    """
+    读一个文件头里有纬度、有好几个单位的 CSV。
+
+    Parameters
+    ----------
+    path : str or pathlib.Path
+        文件的位置。
+
+    Returns
+    -------
+    xarray.Dataset
+        每一列是一个变量，维度 (city, date)，lat 是城市的坐标。
+    """
+    meta = {}
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        if line.startswith("#"):
+            key, value = line[1:].split(":", 1)
+            meta[key.strip()] = value.strip()
+    ds = pd.read_csv(path, comment="#", parse_dates=["date"], index_col="date").to_xarray()
+    for part in meta["units"].split(","):
+        name, unit = part.split("=")
+        ds[name.strip()].attrs["units"] = unit.strip()
+    ds = ds.expand_dims(city=[meta["city"]])
+    return ds.assign_coords(lat=("city", [float(meta["lat"])]))
+
+# %% [12] 看看结果
+r = read_rich("rich.csv")
+print(r)
+print(r.temp.attrs, r.hum.attrs)
+
+# %% [13] 每个城市存成一个 netCDF 文件
 Path("nc").mkdir(exist_ok=True)
 for city in ["Beijing", "Shanghai"]:
     allday.sel(city=city, drop=True).to_netcdf(f"nc/{city}.nc")
 
 
-# %% [10] 从文件名里拿到城市
+# %% [14] 从文件名里拿到城市
 def add_city(ds):
     """
     给一个文件的数据加上 city 维度，城市名取自文件名。
@@ -121,29 +172,29 @@ def add_city(ds):
     name = Path(ds.encoding["source"]).stem
     return ds.expand_dims(city=[name])
 
-# %% [11] 一次打开多个文件
+# %% [15] 一次打开多个文件
 paths = sorted(Path("nc").glob("*.nc"))
 mf = xr.open_mfdataset(
     paths, combine="nested", concat_dim="city", preprocess=add_city, join="exact"
 )
 print(mf.temp)
 
-# %% [12] 真正用到时才读
+# %% [16] 真正用到时才读
 print(float(mf.temp.sel(city="Shanghai").mean().compute().round(2)))
 mf.close()
 
-# %% [13] 存成 Zarr：切成小块
+# %% [17] 存成 Zarr：切成小块
 allday.chunk(date=28).to_zarr("temp.zarr", mode="w", consolidated=False)
 for p in sorted(Path("temp.zarr").rglob("*")):
     if p.is_file():
         print(p.relative_to("temp.zarr"))
 
-# %% [14] 再打开
+# %% [18] 再打开
 z = xr.open_zarr("temp.zarr", consolidated=False)
 print(z.temp.chunks)
 print(z.temp.sel(date="2026-02-01").values)
 
-# %% [15] 往后追加新的一个月
+# %% [19] 往后追加新的一个月
 days = pd.date_range("2026-04-01", periods=28, name="date")
 april = xr.DataArray(
     np.full((2, 28), 20.0),
@@ -156,14 +207,19 @@ z = xr.open_zarr("temp.zarr", consolidated=False)
 print(z.sizes)
 print(z.temp.sel(date="2026-04").mean("date").values, z.date.values[-1])
 
-# %% [16] 坐标对不上
+# %% [20] 坐标对不上
 try:
     late = read_one("raw/Shanghai.csv").isel(date=[1])
     xr.concat([read_one("raw/Beijing.csv"), late], dim="city", join="exact")
 except xr.AlignmentError as e:
     print(f"{type(e).__name__}: {e}")
 
-# %% [17] 练一练
+# %% [21] 并集和交集
+a = read_one("raw/Beijing.csv")
+print(xr.concat([a, late], dim="city", join="outer").temp.to_pandas())
+print(xr.concat([a, late], dim="city", join="inner").temp.to_pandas())
+
+# %% [22] 练一练
 gz = bj.replace("Beijing", "Guangzhou").replace("-2.0", "14.0").replace("-1.0", "15.0")
 Path("raw/Guangzhou.csv").write_text(gz, encoding="utf-8")
 files = sorted(Path("raw").glob("*.csv"))
