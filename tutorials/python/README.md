@@ -24,5 +24,6 @@ uv run jupyter lab
 | 集 | 标题 | 文件 |
 |---|---|---|
 | 1 | Python 是什么：从一行代码到运行结果 | `ep01_what_is_python.ipynb` / `.py` |
+| 2 | 设计哲学初见：Python 背后的四个基本想法 | `ep02_design_ideas.ipynb` / `.py` |
 
 许可证：GPL-3.0-or-later。版权归 AkiyamaSuguru（PyScience）。

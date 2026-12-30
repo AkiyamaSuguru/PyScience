@@ -62,5 +62,6 @@ ignore = ["E741", "B905"]
 "tutorials/xarray/*" = ["E402"]  # same as tutorials/numpy
 "tutorials/numpy/*" = ["E402"]  # notebook-style: each import appears where the video first explains it
 # tutorials/python: same code as the videos (bare expressions shown by the notebook, imports where first
-# taught, type("...") as taught, and Print("hi") as the error the video demonstrates)
-"tutorials/python/*" = ["E402", "I001", "B018", "UP003", "F821"]
+# taught, type("...") as taught, Print("hi") as the error the video demonstrates, "a is b" shown by the
+# notebook, and "import this" run twice to show that a module only runs on its first import)
+"tutorials/python/*" = ["E402", "I001", "B018", "UP003", "F821", "B015", "F401", "F811"]
