@@ -84,3 +84,5 @@ ignore = ["E741", "B905"]
 "tutorials/python/ep14_*" = ["B006", "F841"]  # the mutable default argument and the missing return are the topic
 "tutorials/python/ep15_*" = ["F823", "F841", "B023"]  # UnboundLocalError and late binding are the topic
 "tutorials/python/ep17_*" = ["B007"]
+"tutorials/python/ep20_*" = ["UP034"]  # (1) and (1,) side by side: the comma makes the tuple
+"tutorials/python/ep21_*" = ["B007"]

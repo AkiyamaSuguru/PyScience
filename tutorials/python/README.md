@@ -40,5 +40,10 @@ uv run jupyter lab
 | 15 | 函数（中）：名字在哪里找——作用域与闭包 | `ep15_scope_closure.ipynb` / `.py` |
 | 16 | 函数（下）：函数也能当数据用——高阶函数、lambda 与递归 | `ep16_functions_as_objects.ipynb` / `.py` |
 | 17 | 装饰器：不改函数本身，给它加上新功能 | `ep17_decorators.ipynb` / `.py` |
+| 18 | 列表（上）：能装任何东西的有序容器 | `ep18_list_basics.ipynb` / `.py` |
+| 19 | 列表（下）：列表在内存里怎么存，为什么有的操作快有的慢 | `ep19_list_internals.ipynb` / `.py` |
+| 20 | 元组：不能改的序列，与一次拆开多个值（解包） | `ep20_tuple_unpacking.ipynb` / `.py` |
+| 21 | 按位置取数据：索引、切片与 range | `ep21_slicing_range.ipynb` / `.py` |
+| 22 | 复制的三种程度：赋值、浅拷贝与深拷贝 | `ep22_copy.ipynb` / `.py` |
 
 许可证：GPL-3.0-or-later。版权归 AkiyamaSuguru（PyScience）。
