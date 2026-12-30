@@ -61,5 +61,8 @@ uv run jupyter lab
 | 36 | 少写重复代码：dataclass、枚举与类型提示 | `ep36_dataclass.ipynb` / `.py` |
 | 37 | 把“该有哪些方法”写成约定：抽象基类与 Protocol | `ep37_abc_protocol.ipynb` / `.py` |
 | 38 | 类本身也是对象：type 与元类入门 | `ep38_metaclass.ipynb` / `.py` |
+| 39 | 出错了怎么办：异常与回溯 | `ep39_exceptions.ipynb` / `.py` |
+| 40 | 保证收尾一定执行：with 语句与上下文管理器 | `ep40_with.ipynb` / `.py` |
+| 41 | 把数据存进文件再读回来：文本、CSV、JSON 与路径 | `ep41_files.ipynb` / `.py` |
 
 许可证：GPL-3.0-or-later。版权归 AkiyamaSuguru（PyScience）。

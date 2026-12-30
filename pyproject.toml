@@ -94,3 +94,4 @@ ignore = ["E741", "B905"]
 "tutorials/python/ep33_*" = ["E711"]  # shows why None is compared with is
 "tutorials/python/ep34_*" = ["UP028"]  # the plain loop with yield is what the episode explains
 "tutorials/python/ep35_*" = ["B009", "B010", "F841"]  # getattr and setattr are the subject; a holds the objects being measured
+"tutorials/python/ep39_*" = ["E722"]  # the pitfall is a bare except
