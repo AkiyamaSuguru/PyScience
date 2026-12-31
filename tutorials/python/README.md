@@ -74,5 +74,7 @@ uv run jupyter lab
 | 49 | 实战一：学生成绩管理小程序 | `ep49_project_scores.ipynb` / `.py` |
 | 50 | 实战二：《Python 之禅》词频统计 | `ep50_project_zen.ipynb` / `.py` |
 | 51 | 实战三：从零实现简化版的列表和字典 | `ep51_project_containers.ipynb` / `.py` |
+| 52 | 回望设计哲学（上）：方便从哪里来，坑从哪里来 | `ep52_philosophy_1.ipynb` / `.py` |
+| 53 | 回望设计哲学（下）：Python 为什么慢、怎样演进、下一步学什么 | `ep53_philosophy_2.ipynb` / `.py` |
 
 许可证：GPL-3.0-or-later。版权归 AkiyamaSuguru（PyScience）。

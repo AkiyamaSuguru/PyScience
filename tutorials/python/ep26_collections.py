@@ -31,7 +31,7 @@ print(queue)
 print(queue.pop())
 queue
 
-# 比一比速度：十万个人的队伍，从前面出来一万个。列表要两秒左右，deque 不到千分之一秒。
+# 比一比速度：十万个人的队伍，从前面出来一万个。列表要将近三秒，deque 不到千分之一秒。
 # %% [3]
 import timeit
 
