@@ -67,5 +67,9 @@ uv run jupyter lab
 | 42 | 把代码拆成多个文件：模块、包、import 与虚拟环境 | `ep42_modules.ipynb` / `.py` |
 | 43 | 让代码自己检查自己：assert、pytest 与单元测试 | `ep43_testing.ipynb` / `.py` |
 | 44 | 把自己的代码做成能安装的包：pyproject.toml、构建与发布 | `ep44_packaging.ipynb` / `.py` |
+| 45 | 一行代码是怎样被执行的：字节码与解释器 | `ep45_bytecode.ipynb` / `.py` |
+| 46 | 对象什么时候被回收：引用计数与垃圾回收 | `ep46_memory.ipynb` / `.py` |
+| 47 | 多个线程能同时算吗：GIL 与自由线程 | `ep47_threads.ipynb` / `.py` |
+| 48 | 一个线程同时等很多件事：async、await 与 asyncio | `ep48_asyncio.ipynb` / `.py` |
 
 许可证：GPL-3.0-or-later。版权归 AkiyamaSuguru（PyScience）。
