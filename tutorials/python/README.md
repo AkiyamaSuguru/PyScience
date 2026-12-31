@@ -65,5 +65,7 @@ uv run jupyter lab
 | 40 | 保证收尾一定执行：with 语句与上下文管理器 | `ep40_with.ipynb` / `.py` |
 | 41 | 把数据存进文件再读回来：文本、CSV、JSON 与路径 | `ep41_files.ipynb` / `.py` |
 | 42 | 把代码拆成多个文件：模块、包、import 与虚拟环境 | `ep42_modules.ipynb` / `.py` |
+| 43 | 让代码自己检查自己：assert、pytest 与单元测试 | `ep43_testing.ipynb` / `.py` |
+| 44 | 把自己的代码做成能安装的包：pyproject.toml、构建与发布 | `ep44_packaging.ipynb` / `.py` |
 
 许可证：GPL-3.0-or-later。版权归 AkiyamaSuguru（PyScience）。

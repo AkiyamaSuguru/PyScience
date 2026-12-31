@@ -1,0 +1,18 @@
+[project]
+name = "pyscience-grades"
+version = "0.1.0"
+description = "把成绩变成平均分和等级"
+readme = "README.md"
+license = "GPL-3.0-or-later"
+authors = [
+    { name = "AkiyamaSuguru" }
+]
+requires-python = ">=3.15"
+dependencies = []
+
+[project.scripts]
+grades = "pyscience_grades:main"
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
