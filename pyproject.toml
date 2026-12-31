@@ -98,3 +98,4 @@ ignore = ["E741", "B905"]
 "tutorials/python/ep39_*" = ["E722"]  # the pitfall is a bare except
 "tutorials/python/ep46_*" = ["F841"]  # the name only has to hold the object, that is the point
 "tutorials/python/ep47_*" = ["B007"]  # the plain loop as typed in the video
+"tutorials/python/ep51_*" = ["B023"]  # the lambda is called at once, inside the same turn of the loop

@@ -71,5 +71,8 @@ uv run jupyter lab
 | 46 | 对象什么时候被回收：引用计数与垃圾回收 | `ep46_memory.ipynb` / `.py` |
 | 47 | 多个线程能同时算吗：GIL 与自由线程 | `ep47_threads.ipynb` / `.py` |
 | 48 | 一个线程同时等很多件事：async、await 与 asyncio | `ep48_asyncio.ipynb` / `.py` |
+| 49 | 实战一：学生成绩管理小程序 | `ep49_project_scores.ipynb` / `.py` |
+| 50 | 实战二：《Python 之禅》词频统计 | `ep50_project_zen.ipynb` / `.py` |
+| 51 | 实战三：从零实现简化版的列表和字典 | `ep51_project_containers.ipynb` / `.py` |
 
 许可证：GPL-3.0-or-later。版权归 AkiyamaSuguru（PyScience）。
