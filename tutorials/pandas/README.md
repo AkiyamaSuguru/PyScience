@@ -23,5 +23,10 @@ uv run jupyter lab
 | 集 | 标题 | 文件 |
 |---|---|---|
 | 1 | pandas 是什么：给数据加上名字 | `ep01_what_is_pandas.ipynb` / `.py` |
+| 2 | 设计哲学初见：pandas 的四个基本想法 | `ep02_design_ideas.ipynb` / `.py` |
+| 3 | Series：带标签的一列数据 | `ep03_series.ipynb` / `.py` |
+| 4 | DataFrame：由很多列组成的表 | `ep04_dataframe.ipynb` / `.py` |
+| 5 | Index：标签是怎样工作的 | `ep05_index.ipynb` / `.py` |
+| 6 | 数据类型：每一列里装的是什么 | `ep06_dtypes.ipynb` / `.py` |
 
 许可证：GPL-3.0-or-later。版权归 AkiyamaSuguru（PyScience）。
