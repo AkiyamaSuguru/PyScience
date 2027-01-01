@@ -28,5 +28,12 @@ uv run jupyter lab
 | 4 | DataFrame：由很多列组成的表 | `ep04_dataframe.ipynb` / `.py` |
 | 5 | Index：标签是怎样工作的 | `ep05_index.ipynb` / `.py` |
 | 6 | 数据类型：每一列里装的是什么 | `ep06_dtypes.ipynb` / `.py` |
+| 7 | 取列与取行：loc 与 iloc | `ep07_loc_iloc.ipynb` / `.py` |
+| 8 | 按条件筛选行 | `ep08_filter.ipynb` / `.py` |
+| 9 | 新增和修改列 | `ep09_modify.ipynb` / `.py` |
+| 10 | 为什么改了不生效：写时复制 | `ep10_copy_on_write.ipynb` / `.py` |
+| 11 | 读写 CSV 文件 | `ep11_csv.ipynb` / `.py` |
+| 12 | Excel、JSON、Parquet 与数据库 | `ep12_formats.ipynb` / `.py` |
+| 13 | 缺失值：空着的格子怎么办 | `ep13_missing.ipynb` / `.py` |
 
 许可证：GPL-3.0-or-later。版权归 AkiyamaSuguru（PyScience）。

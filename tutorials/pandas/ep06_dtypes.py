@@ -62,15 +62,21 @@ pd.to_datetime(df["进货日"])
 df["库存"]
 
 # 想保住整数，pandas 准备了另一种整数：Int64，第一个字母是大写的 I。
-# 它旁边多存了一份记录，写明哪个格子是空的。空的格子，显示成 <NA>，也就是 not
-# available，没有。30 和 12，还是整数。
+# 它旁边多存了一份记录，写明哪个格子是空的。空的格子，显示成 <NA>，它的名字叫 pd.NA，
+# 是 not available，没有。30 和 12，还是整数。
 # %% [9]
 df["库存"].astype("Int64")
+
+# 让 pandas 自己挑类型：convert_dtypes
+# 可空的类型，不用一列一列地写。convert_dtypes()，意思是“转换类型”：
+# 它看一遍每一列的内容，自己挑一个能装缺失的、最合适的类型。
+# %% [10]
+df.convert_dtypes().dtypes
 
 # 把整张表改好
 # 现在，把整张表一次改好。用第 2 集学过的 assign：等号左边是列名，和原来一样，
 # 就会换掉原来的列；右边是转换好的新列。
-# %% [10]
+# %% [11]
 goods = df.assign(
     单价=pd.to_numeric(df["单价"], errors="coerce"),
     库存=df["库存"].astype("Int64"),
@@ -79,63 +85,63 @@ goods = df.assign(
 goods.dtypes
 
 # 再看类型：单价是小数，库存是整数，进货日是日期。这时候求平均单价，结果才是对的，8.5。
-# %% [11]
+# %% [12]
 print(goods["单价"].mean())
 
 # object：什么都能装
 # 如果一列里，又有数字，又有文字，会怎样？类型是 object。它的每个格子里，放的是一个
 # Python 对象，各管各的。
-# %% [12]
+# %% [13]
 mixed = pd.Series([1, "a", 2.5])
 mixed
 
 # 按类型挑列
 # 列很多的时候，可以按类型挑。select_dtypes，意思是“选择类型”。
 # include="number"，只要数字列，整数、小数都算。
-# %% [13]
+# %% [14]
 goods.select_dtypes(include="number")
 
 # 反过来，exclude 是“排除”，不要某种类型。这样就剩下了文字、真假和日期。
-# %% [14]
+# %% [15]
 goods.select_dtypes(exclude="number")
 
 # 不报错，却不对的坑
 # 坑一，小数变整数，是直接去掉小数部分，不是四舍五入。1.9 变成了 1。想四舍五入，先用
 # round()，再转换。
-# %% [15]
+# %% [16]
 price = pd.Series([1.9, 2.4])
 print(price.astype(int))
 print(price.round().astype(int))
 
 # 坑二，文字“False”，变成真假，得到的却是 True。因为规则是：只要不是空的文字，就算
 # True。想转对，就直接比较：等于“True”的才是真。
-# %% [16]
+# %% [17]
 flag = pd.Series(["True", "False"])
 print(flag.astype(bool))
 print(flag == "True")
 
 # 坑三，学号 001，变成数字就成了 1，前面的 0 丢了，再也找不回来。学号、邮编、手机号，
 # 不用来加减，就应该当文字存。
-# %% [17]
+# %% [18]
 pd.Series(["001", "002"]).astype(int)
 
 # 坑四，换成太小的类型，数会变样。200 放不进 int8，结果成了负 56。没有特别的需要，
 # 用默认的 int64 就好。
-# %% [18]
+# %% [19]
 pd.Series([200, 100]).astype("int8")
 
 # 练一练
 # 轮到你了。有一列文字：“12”、“7”、“无”、“30”。第一题：把它变成数字，
 # 变不了的记成缺失。第二题：有几个变不了？先暂停，自己写一写。
-# %% [19]
+# %% [20]
 x = pd.Series(["12", "7", "无", "30"])
 
 # 第一题：to_numeric，加上 coerce。
-# %% [20]
+# %% [21]
 y = pd.to_numeric(x, errors="coerce")
 y
 
 # 第二题：isna()，问每个格子“是不是缺失”，得到真假；再用第 3 集的办法，sum()
 # 一加，就是个数。答案是 1 个。
-# %% [21]
+# %% [22]
 print(y.isna().sum())
