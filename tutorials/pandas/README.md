@@ -35,5 +35,15 @@ uv run jupyter lab
 | 11 | 读写 CSV 文件 | `ep11_csv.ipynb` / `.py` |
 | 12 | Excel、JSON、Parquet 与数据库 | `ep12_formats.ipynb` / `.py` |
 | 13 | 缺失值：空着的格子怎么办 | `ep13_missing.ipynb` / `.py` |
+| 14 | 重复行与写错的值 | `ep14_duplicates.ipynb` / `.py` |
+| 15 | 整列处理文字：str | `ep15_str.ipynb` / `.py` |
+| 18 | 统计与汇总 | `ep18_statistics.ipynb` / `.py` |
+| 19 | 排序、排名与分箱 | `ep19_sort_rank_cut.ipynb` / `.py` |
+| 20 | 用自己的函数：map、apply 与 pipe | `ep20_apply.ipynb` / `.py` |
+| 21 | 分组（上）：拆分、计算、合并 | `ep21_groupby.ipynb` / `.py` |
+| 22 | 分组（下）：写回每一行与多列分组 | `ep22_transform.ipynb` / `.py` |
+| 23 | 数据透视表与交叉表 | `ep23_pivot_table.ipynb` / `.py` |
+| 16 | 分类数据：category | `ep16_category.ipynb` / `.py` |
+| 17 | 运算与对齐：两张表怎样相加 | `ep17_align.ipynb` / `.py` |
 
 许可证：GPL-3.0-or-later。版权归 AkiyamaSuguru（PyScience）。
