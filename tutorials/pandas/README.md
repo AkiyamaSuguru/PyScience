@@ -45,5 +45,12 @@ uv run jupyter lab
 | 23 | 数据透视表与交叉表 | `ep23_pivot_table.ipynb` / `.py` |
 | 16 | 分类数据：category | `ep16_category.ipynb` / `.py` |
 | 17 | 运算与对齐：两张表怎样相加 | `ep17_align.ipynb` / `.py` |
+| 24 | 拼接：把表接起来 | `ep24_concat.ipynb` / `.py` |
+| 25 | 合并（上）：按共同的列连起来 | `ep25_merge.ipynb` / `.py` |
+| 26 | 合并（下）：一对多、核对与按最近时间合并 | `ep26_merge_more.ipynb` / `.py` |
+| 27 | 长表与宽表：melt 与 pivot | `ep27_reshape.ipynb` / `.py` |
+| 29 | 日期与时间：从文字到时间 | `ep29_datetime.ipynb` / `.py` |
+| 31 | 重采样：按天变按月 | `ep31_resample.ipynb` / `.py` |
+| 33 | 画图：一行代码看数据 | `ep33_plot.ipynb` / `.py` |
 
 许可证：GPL-3.0-or-later。版权归 AkiyamaSuguru（PyScience）。
