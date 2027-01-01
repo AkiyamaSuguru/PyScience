@@ -101,3 +101,5 @@ ignore = ["E741", "B905"]
 "tutorials/python/ep51_*" = ["B023"]  # the lambda is called at once, inside the same turn of the loop
 "tutorials/python/ep52_*" = ["B006"]  # the mutable default is one of the four classic traps shown
 "tutorials/python/ep53_*" = ["B007"]  # the plain loop as typed in the video
+# tutorials/pandas: same code as the videos (bare expressions shown by the notebook, imports where first taught)
+"tutorials/pandas/*" = ["E402", "I001", "B018", "F821", "B015", "F401", "F811"]
