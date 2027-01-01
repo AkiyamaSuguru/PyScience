@@ -93,7 +93,8 @@ g = (n * n for n in range(5))
 print(g)
 print(sum(g))
 
-# 直接放进函数的括号里时，可以少写一对圆括号。读起来就像一句话：及格的人数，是多少；总分，是多少。
+# 直接放进函数的括号里时，可以少写一对圆括号。读起来就像一句话：及格的人数，是多少；不及格里面，
+# 最高分是多少。
 # %% [14]
 print(sum(1 for s in scores if s >= 60))
 print(max(s for s in scores if s < 60))
