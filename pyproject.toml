@@ -105,4 +105,4 @@ ignore = ["E741", "B905"]
 "tutorials/pandas/*" = ["E402", "I001", "B018", "F821", "B015", "F401", "F811"]
 "tutorials/pandas/ep34_*" = ["B007"]  # the loop shows iterrows() as viewers first meet it
 # tutorials/matplotlib: same code as the videos (bare expressions shown by the notebook, names that only hold an object)
-"tutorials/matplotlib/*" = ["E402", "I001", "B018", "F821", "F401", "F811", "F841"]
+"tutorials/matplotlib/*" = ["E402", "I001", "B015", "B018", "F821", "F401", "F811", "F841"]

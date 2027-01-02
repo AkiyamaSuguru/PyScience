@@ -24,6 +24,11 @@ uv run jupyter lab
 | 集 | 标题 | 文件 |
 |---|---|---|
 | 1 | Matplotlib 是什么：把数据变成图 | `ep01_what_is_matplotlib.ipynb` / `.py` |
+| 2 | 设计哲学初见：四个基本想法 | `ep02_four_ideas.ipynb` / `.py` |
+| 3 | 拆开一张图：Figure、Axes 和里面的零件 | `ep03_figure_axes.ipynb` / `.py` |
+| 4 | 两套写法：plt 和 ax 怎样对应 | `ep04_plt_vs_ax.ipynb` / `.py` |
+| 5 | 让图显示中文：字体是怎么回事 | `ep05_chinese_font.ipynb` / `.py` |
+| 6 | 数据从哪里来：列表、NumPy 数组和 CSV 文件 | `ep06_data_numpy_csv.ipynb` / `.py` |
 
 ## 许可
 
