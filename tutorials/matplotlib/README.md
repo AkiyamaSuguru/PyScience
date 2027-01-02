@@ -58,6 +58,9 @@ uv run jupyter lab
 | 33 | 图怎样显示出来：后端与交互 | `ep33_backend.ipynb` / `.py` |
 | 34 | 动画：让图动起来 | `ep34_animation.ipynb` / `.py` |
 | 35 | 点太多怎么办：密度图与提速 | `ep35_density.ipynb` / `.py` |
+| 36 | 实战一：把一张默认的图改成能发表的图 | `ep36_publish.ipynb` / `.py` |
+| 37 | 实战二：真实数据——画一块地形 | `ep37_terrain.ipynb` / `.py` |
+| 38 | 实战三：写自己的画图函数 | `ep38_functions.ipynb` / `.py` |
 
 ## 许可
 

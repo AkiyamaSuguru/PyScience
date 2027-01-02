@@ -76,12 +76,14 @@ plt.close(fig)
 # using Pillow instead.
 # ```
 # 随意走动的点
-# 先把路线算好，200 步。每一步的大小，是随机数；用 .cumsum() 一路加下来，
-# 就是每一步以后，走到了哪里。
+# 先把路线算好，一共走 200 步。每一步的大小，是随机数；用 .cumsum() 一路加下来，
+# 就是每走一步以后，到了哪里。最前面，用 np.append 补上一个 0，就是出发的地方，原点。
+# 所以一共有 201 个位置：第 0 个，是还没走；第 k 个，是走了 k 步。
 # %% [5]
 rng = np.random.default_rng(3)
-px = rng.normal(size=200).cumsum()
-py = rng.normal(size=200).cumsum()
+px = np.append(0, rng.normal(size=200).cumsum())
+py = np.append(0, rng.normal(size=200).cumsum())
+print(len(px), px[0], py[0])
 
 fig, ax = plt.subplots()
 trail, = ax.plot([], [], color="lightgray")
@@ -94,12 +96,12 @@ ax.set_aspect("equal", adjustable="datalim")
 # 集提过这两个。标题也跟着变，写上第几步。
 # %% [6]
 def walk(k):
-    """第 k 帧：走到第 k 步。
+    """第 k 帧：走了 k 步以后。
 
     Parameters
     ----------
     k : int
-        第几步，从 0 数起。
+        走了几步，0 是还在原点。
 
     Returns
     -------
@@ -113,9 +115,9 @@ def walk(k):
     ax.set_title(f"第 {k} 步")
     return [trail, dot]
 
-# 存下来，每秒 20 帧。
+# 201 个位置，就是 201 帧。存下来，每秒 20 帧。
 # %% [7]
-ani = FuncAnimation(fig, walk, frames=200,
+ani = FuncAnimation(fig, walk, frames=201,
                     interval=50)
 ani.save("walk.gif", fps=20)
 plt.close(fig)
