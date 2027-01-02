@@ -58,5 +58,9 @@ uv run jupyter lab
 | 34 | 让代码更快、更省内存 | `ep34_speed.ipynb` / `.py` |
 | 35 | 打开表格看里面：内存怎么存 | `ep35_memory.ipynb` / `.py` |
 | 36 | 实战一：清理一份乱七八糟的成绩单 | `ep36_cleaning.ipynb` / `.py` |
+| 37 | 实战二：小店三个月的销售分析 | `ep37_shop.ipynb` / `.py` |
+| 39 | 回望设计哲学（上）：四个想法的好处和代价 | `ep39_tradeoffs.ipynb` / `.py` |
+| 40 | 回望设计哲学（下）：pandas 的位置与下一步 | `ep40_finale.ipynb` / `.py` |
+| 38 | 实战三：真实数据，三十年的月度股价 | `ep38_stocks.ipynb` / `.py` |
 
 许可证：GPL-3.0-or-later。版权归 AkiyamaSuguru（PyScience）。
