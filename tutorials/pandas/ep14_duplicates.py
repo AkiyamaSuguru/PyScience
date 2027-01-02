@@ -58,8 +58,8 @@ d.drop_duplicates(subset=["姓名"], keep="last")
 d[d["姓名"] == "小红"]
 
 # 不统一的写法
-# 统一之前，先看看有哪些写法。用 value_counts()，数一数每种写法，出现了几次，第
-# 2 集见过。
+# 统一之前，先看看有哪些写法。这里用一个新的方法，value_counts()：value 是值，
+# counts 是个数，就是数一数，每种值，出现了几次。
 # %% [9]
 d["城市"].value_counts()
 

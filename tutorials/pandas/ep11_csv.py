@@ -119,7 +119,8 @@ pd.read_csv("nohead.csv", header=None,
             names=["姓名", "数学"])
 
 # 写回文件
-# 整理好的表，用 to_csv 写成文件。写完以后，把文件原样打印出来看一看。
+# 整理好的表，用 to_csv 写成文件。写完以后，用 read_text，把文件里的字，
+# 原样读出来，看一看。
 # %% [14]
 df.to_csv("clean.csv")
 print(Path("clean.csv").read_text(encoding="utf-8"))

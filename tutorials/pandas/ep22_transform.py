@@ -12,7 +12,7 @@
 # 按 Shift+Enter 从上到下逐格运行。所有输出都来自 pandas
 # 3.1.2、Python 3.14（Linux）。内存地址、计时这类数字每台电脑都不同。
 # transform：写回每一行
-# 还是三个班，八个人，这次只看数学。
+# 还是三个班，八个人，这次只看数学。上一集缺考的小军，补考了，84 分，所以没有空格子了。
 # %% [1]
 import pandas as pd
 df = pd.DataFrame({

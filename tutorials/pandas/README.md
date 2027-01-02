@@ -52,5 +52,10 @@ uv run jupyter lab
 | 29 | 日期与时间：从文字到时间 | `ep29_datetime.ipynb` / `.py` |
 | 31 | 重采样：按天变按月 | `ep31_resample.ipynb` / `.py` |
 | 33 | 画图：一行代码看数据 | `ep33_plot.ipynb` / `.py` |
+| 28 | 多级索引：两层标签 | `ep28_multiindex.ipynb` / `.py` |
+| 30 | 时间作标签：取一段、补齐、看变化 | `ep30_timeindex.ipynb` / `.py` |
+| 32 | 滑动窗口、时区与时段 | `ep32_rolling.ipynb` / `.py` |
+| 34 | 让代码更快、更省内存 | `ep34_speed.ipynb` / `.py` |
+| 35 | 打开表格看里面：内存怎么存 | `ep35_memory.ipynb` / `.py` |
 
 许可证：GPL-3.0-or-later。版权归 AkiyamaSuguru（PyScience）。

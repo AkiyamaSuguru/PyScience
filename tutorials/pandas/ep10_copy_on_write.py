@@ -68,7 +68,7 @@ np.shares_memory(s.to_numpy(), df["数学"].to_numpy())
 s["小刚"] = 0
 np.shares_memory(s.to_numpy(), df["数学"].to_numpy())
 
-# 所以第 2 集说的，assign、drop 这些方法得到新表，并不会把整张表抄一遍，没有改的列，
+# 所以第 2 集说的，assign 这样的方法，得到的是新表，并不会把整张表抄一遍，没有改的列，
 # 都是和原表共用的。安全，而且不浪费。
 # %% [10]
 new = df.assign(英语=90)
