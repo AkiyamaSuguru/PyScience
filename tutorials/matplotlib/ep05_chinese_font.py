@@ -133,7 +133,8 @@ plt.show()
 
 # 常见的坑
 # 坑一：名字写错。比如把 Microsoft YaHei 写成中文的“微软雅黑”，
-# 名单里又只有这一个。这时警告不再说缺字，而是 findfont，找字体，没有找到。
+# 名单里又只有这一个。这时会先冒出来一长串 findfont，找字体，没有找到；
+# 它只好退回备用的字体，所以后面，照样会说缺字。
 # %% [14]
 plt.rcParams["font.sans-serif"] = ["微软雅黑"]
 fig, ax = plt.subplots()

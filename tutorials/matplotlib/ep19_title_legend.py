@@ -176,8 +176,8 @@ ax.legend(["北京", "昆明"])
 plt.show()
 
 # 练一练
-# 看答案。c = "tab:red" if city == "北京" else
-# "lightgray"：写在一行里的判断，是北京，就取前面的红色，不然就取后面的浅灰。
+# 看答案。先记下 me，是不是北京，是真，或者假。c = "tab:red" if me
+# else "lightgray"，是写在一行里的判断：真，就取前面的红色，假，就取后面的浅灰。
 # 名字的颜色，浅灰看不清，用深一点的 gray。
 # %% [13]
 fig, ax = plt.subplots(layout="constrained")

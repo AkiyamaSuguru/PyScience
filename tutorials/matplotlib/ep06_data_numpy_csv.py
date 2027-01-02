@@ -13,7 +13,7 @@
 # 按 Shift+Enter 从上到下逐格运行。所有输出都来自 Matplotlib
 # 3.11.2、Python 3.14（Linux）。内存地址、计时这类数字每台电脑都不同。
 # NumPy 数组
-# 先运行开头这几行。从第二行往下，是上一集讲的字体和字号，最上面，多了一行：import
+# 先运行开头这几行。从第三行往下，是上一集讲的字体和字号，最上面，多了一行：import
 # numpy as np。
 # %% [1]
 import numpy as np

@@ -106,10 +106,10 @@ ax.set_ylabel("成绩（分）")
 plt.show()
 
 # 把点叠上去
-# 先画箱线图，颜色调淡；showfliers=False，不画圆圈，因为所有的点都要自己画。
-# flier 是飞出去的点。然后一组一组画点。rng.uniform(-0.1, 0.1,
-# 60)，造 60 个负 0.1 到 0.1 之间的随机数，uniform 是均匀。横坐标，就是
-# 1、2、3，加上这点随机。
+# 先画箱线图；showfliers=False，不画圆圈，因为所有的点都要自己画。flier
+# 是飞出去的点。然后一组一组画点。rng.uniform(-0.1, 0.1, 60)，造 60
+# 个负 0.1 到 0.1 之间的随机数，uniform 是均匀。横坐标，就是 1、2、3，
+# 加上这点随机。
 # %% [11]
 fig, ax = plt.subplots()
 ax.boxplot([a, b, c], showfliers=False,

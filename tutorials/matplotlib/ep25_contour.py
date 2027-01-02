@@ -165,7 +165,8 @@ fig, ax = plt.subplots()
 # ax.contour(x, y, Z.T)
 
 # 练一练
-# 看答案。np.arange(-4, 5)，就是负 4 到 4。两边一样宽，所以白色正好对准 0。
+# 看答案。np.arange(-4, 5)，就是负 4 到 4。两边一样宽，所以红和蓝的分界，
+# 正好是 0。
 # %% [13]
 v = np.linspace(-2, 2, 81)
 X2, Y2 = np.meshgrid(v, v)
