@@ -57,5 +57,6 @@ uv run jupyter lab
 | 32 | 滑动窗口、时区与时段 | `ep32_rolling.ipynb` / `.py` |
 | 34 | 让代码更快、更省内存 | `ep34_speed.ipynb` / `.py` |
 | 35 | 打开表格看里面：内存怎么存 | `ep35_memory.ipynb` / `.py` |
+| 36 | 实战一：清理一份乱七八糟的成绩单 | `ep36_cleaning.ipynb` / `.py` |
 
 许可证：GPL-3.0-or-later。版权归 AkiyamaSuguru（PyScience）。
