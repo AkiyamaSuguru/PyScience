@@ -46,6 +46,10 @@ uv run jupyter lab
 | 21 | 颜色：怎样指定，怎样选 | `ep21_color.ipynb` / `.py` |
 | 22 | 色图与颜色条：用颜色表示数值 | `ep22_colormap.ipynb` / `.py` |
 | 23 | 样式与默认设置：一次设好，处处生效 | `ep23_style.ipynb` / `.py` |
+| 24 | 图像：把数组画成一格一格的颜色 | `ep24_imshow.ipynb` / `.py` |
+| 25 | 网格数据：热图与等高线 | `ep25_contour.ipynb` / `.py` |
+| 26 | 箭头图与流线图：有方向的数据 | `ep26_quiver_stream.ipynb` / `.py` |
+| 27 | 极坐标与三维：换一种坐标区 | `ep27_polar_3d.ipynb` / `.py` |
 
 ## 许可
 
