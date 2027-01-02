@@ -61,6 +61,8 @@ uv run jupyter lab
 | 36 | 实战一：把一张默认的图改成能发表的图 | `ep36_publish.ipynb` / `.py` |
 | 37 | 实战二：真实数据——画一块地形 | `ep37_terrain.ipynb` / `.py` |
 | 38 | 实战三：写自己的画图函数 | `ep38_functions.ipynb` / `.py` |
+| 39 | 回望设计哲学（上）：四个想法的好处和代价 | `ep39_ideas1.ipynb` / `.py` |
+| 40 | 回望设计哲学（下）：Matplotlib 的位置与下一步 | `ep40_next.ipynb` / `.py` |
 
 ## 许可
 
