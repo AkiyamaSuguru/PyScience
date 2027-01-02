@@ -41,6 +41,11 @@ uv run jupyter lab
 | 16 | 对数坐标：跨度很大的数怎么画 | `ep16_log_scale.ipynb` / `.py` |
 | 17 | 日期坐标轴：时间怎么画 | `ep17_dates.ipynb` / `.py` |
 | 18 | 两个坐标轴：双纵轴与换算轴 | `ep18_twin_secondary.ipynb` / `.py` |
+| 19 | 标题、标签与图例 | `ep19_title_legend.ipynb` / `.py` |
+| 20 | 文字、公式与标注：把重点指给人看 | `ep20_text_annotate.ipynb` / `.py` |
+| 21 | 颜色：怎样指定，怎样选 | `ep21_color.ipynb` / `.py` |
+| 22 | 色图与颜色条：用颜色表示数值 | `ep22_colormap.ipynb` / `.py` |
+| 23 | 样式与默认设置：一次设好，处处生效 | `ep23_style.ipynb` / `.py` |
 
 ## 许可
 
