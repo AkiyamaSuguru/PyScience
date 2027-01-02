@@ -53,6 +53,11 @@ uv run jupyter lab
 | 28 | 多个坐标区：网格排列 | `ep28_subplots.ipynb` / `.py` |
 | 29 | 复杂布局：拼图、网格与图中图 | `ep29_mosaic.ipynb` / `.py` |
 | 30 | 保存图片：大小、清晰度与格式 | `ep30_savefig.ipynb` / `.py` |
+| 31 | Artist：图上的每样东西都是对象 | `ep31_artist.ipynb` / `.py` |
+| 32 | 坐标变换：数据怎样变成屏幕上的位置 | `ep32_transform.ipynb` / `.py` |
+| 33 | 图怎样显示出来：后端与交互 | `ep33_backend.ipynb` / `.py` |
+| 34 | 动画：让图动起来 | `ep34_animation.ipynb` / `.py` |
+| 35 | 点太多怎么办：密度图与提速 | `ep35_density.ipynb` / `.py` |
 
 ## 许可
 
