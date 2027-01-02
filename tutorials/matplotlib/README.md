@@ -50,6 +50,9 @@ uv run jupyter lab
 | 25 | 网格数据：热图与等高线 | `ep25_contour.ipynb` / `.py` |
 | 26 | 箭头图与流线图：有方向的数据 | `ep26_quiver_stream.ipynb` / `.py` |
 | 27 | 极坐标与三维：换一种坐标区 | `ep27_polar_3d.ipynb` / `.py` |
+| 28 | 多个坐标区：网格排列 | `ep28_subplots.ipynb` / `.py` |
+| 29 | 复杂布局：拼图、网格与图中图 | `ep29_mosaic.ipynb` / `.py` |
+| 30 | 保存图片：大小、清晰度与格式 | `ep30_savefig.ipynb` / `.py` |
 
 ## 许可
 
