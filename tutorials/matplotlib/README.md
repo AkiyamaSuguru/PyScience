@@ -29,6 +29,13 @@ uv run jupyter lab
 | 4 | 两套写法：plt 和 ax 怎样对应 | `ep04_plt_vs_ax.ipynb` / `.py` |
 | 5 | 让图显示中文：字体是怎么回事 | `ep05_chinese_font.ipynb` / `.py` |
 | 6 | 数据从哪里来：列表、NumPy 数组和 CSV 文件 | `ep06_data_numpy_csv.ipynb` / `.py` |
+| 7 | 折线图：看变化 | `ep07_line_plot.ipynb` / `.py` |
+| 8 | 散点图：看两个量的关系 | `ep08_scatter.ipynb` / `.py` |
+| 9 | 柱状图：比大小 | `ep09_bar.ipynb` / `.py` |
+| 10 | 直方图：看一组数怎样分布 | `ep10_histogram.ipynb` / `.py` |
+| 11 | 箱线图与小提琴图：比较几组数 | `ep11_box_violin.ipynb` / `.py` |
+| 12 | 误差棒与填充区域：把不确定画出来 | `ep12_errorbar_fill.ipynb` / `.py` |
+| 13 | 饼图、堆叠图、阶梯图和针状图 | `ep13_pie_stack_step_stem.ipynb` / `.py` |
 
 ## 许可
 
