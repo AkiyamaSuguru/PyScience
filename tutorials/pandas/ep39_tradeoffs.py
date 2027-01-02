@@ -66,7 +66,8 @@ mixed = pd.Series([1, 2, "3"])
 print(mixed.dtype)
 # mixed.sum()
 
-# 就算不报错，也会变慢。同样一百万个整数，一列是整数类型，一列是 object。
+# 就算不报错，也会变慢。np.arange(1_000_000)，造出从 0 开始的一百万个整数，
+# 一列是整数类型，一列是 object。
 # %% [9]
 x = pd.Series(np.arange(1_000_000))
 y = x.astype(object)

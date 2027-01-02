@@ -134,8 +134,9 @@ print(signed.union(came))
 came.difference(signed)
 
 # 常见的坑
-# 坑二，旧教程里常写 inplace=True，意思是直接改原表。从 3.1 开始，
-# 它会给出一个警告：以后的版本会去掉这个参数。所以新代码里，统一写等号，存下来。
+# 坑二，旧教程里常写 inplace=True，意思是直接改原表。从 3.1 开始，在
+# set_index、rename、sort_values 这一类方法里写它，会给出一个警告：
+# 以后的版本会去掉这个参数。所以新代码里，统一写等号，存下来。
 # %% [21]
 tmp = df.copy()
 tmp.set_index("姓名", inplace=True)
