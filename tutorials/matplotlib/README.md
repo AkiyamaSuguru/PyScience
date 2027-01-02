@@ -1,0 +1,30 @@
+# PyScience · Matplotlib 系列 配套代码
+
+Matplotlib 系列是 PyScience 的子系列视频教程：从零开始讲清 Matplotlib——图的结构、中文字体、
+基本图形、坐标轴、文字与颜色、二维数据、多图布局与保存，再看它内部的对象、坐标变换、后端和动画，
+最后用三个完整的实战回到设计理念。这里放每一集视频里演示的全部代码。
+
+- 每一集都是自包含的：视频里当场敲出的代码原样放在这里，不依赖任何额外的文件或函数；
+- 每集提供一个 Jupyter 笔记本（`.ipynb`，带运行结果）和一个同内容的脚本（`.py`，用 `# %%` 分成单元格）；
+- 代码在 **Matplotlib 3.11.2、NumPy 2.6.0、Python 3.14**（Linux）上实际运行过，视频里的输出都是真实结果；
+- 第 5 集起，图里有中文：字体名要换成自己电脑上有的，第 5 集讲了怎样查。
+
+## 运行
+
+第 1 集讲了用 uv 准备环境的完整步骤。准备好之后，在项目文件夹里：
+
+```bash
+uv run jupyter lab
+```
+
+然后在 JupyterLab 里打开对应的笔记本，按 Shift+Enter 逐格运行。
+
+## 各集
+
+| 集 | 标题 | 文件 |
+|---|---|---|
+| 1 | Matplotlib 是什么：把数据变成图 | `ep01_what_is_matplotlib.ipynb` / `.py` |
+
+## 许可
+
+GPL-3.0-or-later，Copyright (C) 2027 AkiyamaSuguru (PyScience)。

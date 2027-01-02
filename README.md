@@ -106,6 +106,7 @@ Windows 用户可以直接下载打包好的 `PyScience-SEM.exe`（见仓库的 
 - [tutorials/xarray/](tutorials/xarray/)：**xarray 系列**，从 NumPy、pandas 出发讲清 xarray，每集一个可直接运行的脚本，只用模拟数据。
 - [tutorials/python/](tutorials/python/)：**Python 系列**，从零讲清 Python 语言本身：对象和引用、数据结构、函数、迭代、面向对象和解释器，每集一个带运行结果的笔记本和同内容的脚本（Python 3.15.3）。
 - [tutorials/pandas/](tutorials/pandas/)：**pandas 系列**，从零讲清 pandas：带标签的表格、读写与清理、分组统计、合并变形和时间数据，每集一个带运行结果的笔记本和同内容的脚本（pandas 3.1.2）。
+- [tutorials/matplotlib/](tutorials/matplotlib/)：**Matplotlib 系列**，从零讲清 Matplotlib：图的结构、中文字体、基本图形、坐标轴、颜色、二维数据、布局与保存、动画，每集一个带运行结果的笔记本和同内容的脚本（Matplotlib 3.11.2）。
 
 ## 仓库结构
 
@@ -129,7 +130,8 @@ PyScience/
 │   ├── numpy/               # NumPy 系列：每集一个脚本 + 简单示例数据生成器
 │   ├── xarray/              # xarray 系列：每集一个脚本 + 简单示例数据生成器
 │   ├── python/              # Python 系列：每集一个笔记本 + 同内容的脚本
-│   └── pandas/              # pandas 系列：每集一个笔记本 + 同内容的脚本
+│   ├── pandas/              # pandas 系列：每集一个笔记本 + 同内容的脚本
+│   └── matplotlib/          # Matplotlib 系列：每集一个笔记本 + 同内容的脚本
 ├── docs/                    # 使用说明、打包说明、新增工具的约定
 ├── packaging/               # 打包 exe 的入口脚本
 └── .github/workflows/       # 自动测试 + Windows exe 打包
