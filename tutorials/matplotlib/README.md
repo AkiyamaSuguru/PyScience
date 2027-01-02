@@ -36,6 +36,11 @@ uv run jupyter lab
 | 11 | 箱线图与小提琴图：比较几组数 | `ep11_box_violin.ipynb` / `.py` |
 | 12 | 误差棒与填充区域：把不确定画出来 | `ep12_errorbar_fill.ipynb` / `.py` |
 | 13 | 饼图、堆叠图、阶梯图和针状图 | `ep13_pie_stack_step_stem.ipynb` / `.py` |
+| 14 | 坐标轴的范围和比例 | `ep14_limits_aspect.ipynb` / `.py` |
+| 15 | 刻度：画在哪里、写成什么 | `ep15_ticks.ipynb` / `.py` |
+| 16 | 对数坐标：跨度很大的数怎么画 | `ep16_log_scale.ipynb` / `.py` |
+| 17 | 日期坐标轴：时间怎么画 | `ep17_dates.ipynb` / `.py` |
+| 18 | 两个坐标轴：双纵轴与换算轴 | `ep18_twin_secondary.ipynb` / `.py` |
 
 ## 许可
 
